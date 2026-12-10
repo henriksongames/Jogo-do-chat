@@ -1,8 +1,8 @@
 {
   "name": "jogo-do-chat",
   "version": "1.0.0",
-  "description": "Jogo da democracia: o chat da live do TikTok controla tudo",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
-  "dependencies": { "tiktok-live-connector": "^2.0.0" }
+  "engines": { "node": ">=18" },
+  "dependencies": { "tiktok-live-connector": "*" }
 }
