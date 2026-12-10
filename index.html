@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Democracia no Chat</title>
+<style>
+  /* Layout: tela vertical 9:16 de live, 3 pistas, placar de votos embaixo */
+  :root {
+    --bg: #0b0b14; --panel: #15152a; --fg: #f4f4fb; --mute: #8a8aa8;
+    --cyan: #25f4ee; --pink: #fe2c55; --gold: #ffd23f;
+    --display: "Bungee", "Impact", sans-serif; --body: "Inter", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; }
+  canvas { height: min(calc(100vh - 70px), 177vw); aspect-ratio: 9 / 16; max-width: 100%; background: #000; border-radius: 4px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--mute); }
+  .bar button { background: var(--panel); color: var(--fg); border: 1px solid #2c2c4d; padding: 6px 12px; border-radius: 4px; cursor: pointer; font: inherit; }
+  .bar button:focus-visible { outline: 2px solid var(--cyan); }
+  .clean .bar { display: none; }
+  .clean canvas { height: 100vh; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700&display=swap">
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<div class="bar">
+  <span id="status">Modo demo</span>
+  <button data-v="0">Esquerda</button><button data-v="1">Meio</button><button data-v="2">Direita</button>
+  <button id="bots">Bots: ligados</button>
+  <button id="gift">Presente</button><button id="like">Likes</button><button id="follow">Seguir</button>
+</div>
+<script>
+(function () {
+  var W = 540, H = 960, LX = [110, 270, 430], HERO_Y = 800, VOTE_S = 1.6;
+  var cv = document.getElementById('c'), g = cv.getContext('2d');
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('clean')) document.body.classList.add('clean');
+
+  var S = {};
+  function reset() {
+    S = { lives: 3, score: 0, shield: 0, turbo: 0, turboMeter: 0, heroLane: 1, heroX: LX[1],
+      obs: [], items: [], votes: {}, voteT: 0, spawnT: 1, over: false, overT: 0,
+      points: S.points && S.over ? {} : (S.points || {}), flash: 0, feed: S.feed || [], lastWinner: -1,
+      best: S.best || 0, pops: [], lastTally: [0, 0, 0] };
+    S.points = {};
+  }
+  reset();
+
+  var MAP = { '1': 0, e: 0, esq: 0, esquerda: 0, l: 0, left: 0,
+              '2': 1, m: 1, meio: 1, centro: 1, c: 1, mid: 1,
+              '3': 2, d: 2, dir: 2, direita: 2, r: 2, right: 2 };
+
+  function feed(t, color) { S.feed.push({ t: t, c: color || '#fff', a: 6 }); if (S.feed.length > 6) S.feed.shift(); }
+  function pop(x, y, t, c) { S.pops.push({ x: x, y: y, t: t, c: c, a: 1 }); }
+
+  // ---------- eventos que chegam da live ----------
+  function handle(ev) {
+    if (ev.type === 'chat') {
+      var k = (ev.text || '').trim().toLowerCase().replace(/^!/, '');
+      if (k in MAP) S.votes[ev.user] = { lane: MAP[k], nick: ev.nick };
+    } else if (ev.type === 'gift') {
+      S.shield = Math.min(3, S.shield + 1);
+      S.obs = []; S.flash = 0.5;
+      feed('@' + ev.user + ' mandou ' + ev.gift + ': BOMBA + escudo!', '#ffd23f');
+    } else if (ev.type === 'like') {
+      S.turboMeter += (ev.count || 1) * 1.5;
+      if (S.turboMeter >= 100) { S.turboMeter = 0; S.turbo = 6; feed('Likes lotaram a barra: TURBO!', '#25f4ee'); }
+    } else if (ev.type === 'follow') {
+      if (S.lives < 5) S.lives++;
+      feed('@' + ev.user + ' seguiu: +1 vida', '#fe2c55');
+    } else if (ev.type === 'join') {
+      if (Math.random() < 0.3) feed('@' + ev.user + ' entrou', '#8a8aa8');
+    }
+  }
+
+  // ---------- fonte dos eventos: servidor local ou demo ----------
+  var live = false, status = document.getElementById('status');
+  var demo = !!qs.get('demo') || location.protocol === 'file:';
+  if (!demo && window.EventSource) {
+    var es = new EventSource('/events');
+    es.onopen = function () { live = true; status.textContent = 'Ligado na live'; botsOn = false; };
+    es.onmessage = function (m) { try { handle(JSON.parse(m.data)); } catch (e) {} };
+    es.onerror = function () { if (!live) { status.textContent = 'Sem servidor: modo demo'; botsOn = true; } };
+  }
+  var botsOn = true, botNames = ['ana','beto','cris','duda','edu','fabi','gui','helo','ivo','jo','kaka','lu','malu','nando','olga','pri'];
+  var botT = 0;
+  document.getElementById('bots').onclick = function () { botsOn = !botsOn; this.textContent = 'Bots: ' + (botsOn ? 'ligados' : 'desligados'); };
+  [].forEach.call(document.querySelectorAll('[data-v]'), function (b) {
+    b.onclick = function () { handle({ type: 'chat', user: 'voce' + Math.floor(Math.random() * 99), nick: 'voce', text: b.dataset.v === '0' ? 'esq' : b.dataset.v === '1' ? 'meio' : 'dir' }); };
+  });
+  document.getElementById('gift').onclick = function () { handle({ type: 'gift', user: 'fã', gift: 'Rosa', diamonds: 1 }); };
+  document.getElementById('like').onclick = function () { handle({ type: 'like', user: 'fã', count: 20 }); };
+  document.getElementById('follow').onclick = function () { handle({ type: 'follow', user: 'fã' }); };
+  window.addEventListener('keydown', function (e) {
+    var m = { ArrowLeft: 'esq', ArrowDown: 'meio', ArrowRight: 'dir', a: 'esq', s: 'meio', d: 'dir' }[e.key];
+    if (m) handle({ type: 'chat', user: 'teclado' + Math.floor(Math.random() * 50), nick: 'teclado', text: m });
+  });
+
+  // ---------- regras ----------
+  function resolveVotes() {
+    var t = [0, 0, 0], u;
+    for (u in S.votes) t[S.votes[u].lane]++;
+    S.lastTally = t;
+    var tot = t[0] + t[1] + t[2];
+    if (tot > 0) {
+      var mx = Math.max.apply(null, t), c = [];
+      t.forEach(function (n, i) { if (n === mx) c.push(i); });
+      var w = c[Math.floor(Math.random() * c.length)];
+      S.heroLane = w; S.lastWinner = w;
+      for (u in S.votes) if (S.votes[u].lane === w) {
+        S.points[u] = S.points[u] || { n: S.votes[u].nick, p: 0 };
+        S.points[u].p++;
+      }
+    }
+    S.votes = {};
+  }
+
+  function spawn() {
+    var lanes = [0, 1, 2].sort(function () { return Math.random() - 0.5; });
+    var blocked = (S.score > 250 && Math.random() < 0.5) ? 2 : 1;
+    for (var i = 0; i < blocked; i++) S.obs.push({ lane: lanes[i], y: -40 });
+    if (Math.random() < 0.65) S.items.push({ lane: lanes[blocked], y: -40 });
+  }
+
+  function update(dt) {
+    if (S.flash > 0) S.flash -= dt;
+    S.feed.forEach(function (f) { f.a -= dt; });
+    S.feed = S.feed.filter(function (f) { return f.a > 0; });
+    S.pops.forEach(function (p) { p.a -= dt * 1.4; p.y -= 40 * dt; });
+    S.pops = S.pops.filter(function (p) { return p.a > 0; });
+    if (S.over) { S.overT -= dt; if (S.overT <= 0) { var b = S.best; reset(); S.best = b; } return; }
+
+    if (botsOn) {
+      botT -= dt;
+      if (botT <= 0) {
+        botT = 0.05 + Math.random() * 0.12;
+        var target = S.obs.length ? safestLane() : Math.floor(Math.random() * 3);
+        var lane = Math.random() < 0.6 ? target : Math.floor(Math.random() * 3);
+        handle({ type: 'chat', user: botNames[Math.floor(Math.random() * botNames.length)], nick: 'bot', text: ['esq', 'meio', 'dir'][lane] });
+        if (Math.random() < 0.02) handle({ type: 'like', user: 'bot', count: 8 });
+        if (Math.random() < 0.002) handle({ type: 'gift', user: 'bot', gift: 'Rosa' });
+      }
+    }
+
+    S.voteT += dt;
+    if (S.voteT >= VOTE_S) { S.voteT = 0; resolveVotes(); }
+    S.heroX += (LX[S.heroLane] - S.heroX) * Math.min(1, dt * 14);
+
+    var turbo = S.turbo > 0;
+    if (turbo) S.turbo -= dt;
+    var speed = (300 + Math.min(S.score / 4, 300)) * (turbo ? 0.65 : 1);
+    S.score += dt * 10 * (turbo ? 2 : 1);
+
+    S.spawnT -= dt;
+    if (S.spawnT <= 0) { spawn(); S.spawnT = Math.max(0.6, 1.2 - S.score / 1500); }
+
+    S.obs.forEach(function (o) { o.y += speed * dt; });
+    S.items.forEach(function (o) { o.y += speed * dt; });
+
+    S.obs = S.obs.filter(function (o) {
+      if (o.lane === S.heroLane && Math.abs(o.y - HERO_Y) < 48) {
+        if (S.shield > 0) { S.shield--; pop(LX[o.lane], HERO_Y - 60, 'ESCUDO', '#25f4ee'); }
+        else { S.lives--; S.flash = 0.35; pop(LX[o.lane], HERO_Y - 60, '-1', '#fe2c55'); }
+        return false;
+      }
+      if (o.y > H + 40) { S.score += 10; return false; }
+      return true;
+    });
+    S.items = S.items.filter(function (o) {
+      if (o.lane === S.heroLane && Math.abs(o.y - HERO_Y) < 48) { S.score += 50; pop(LX[o.lane], HERO_Y - 60, '+50', '#ffd23f'); return false; }
+      return o.y < H + 40;
+    });
+
+    if (S.lives <= 0) {
+      S.over = true; S.overT = 9; S.best = Math.max(S.best, Math.floor(S.score));
+    }
+  }
+  function safestLane() {
+    var danger = [0, 0, 0];
+    S.obs.forEach(function (o) { if (o.y < HERO_Y + 40) danger[o.lane] += 1000 - Math.abs(HERO_Y - o.y); });
+    var best = 0; for (var i = 1; i < 3; i++) if (danger[i] < danger[best]) best = i;
+    return best;
+  }
+
+  // ---------- desenho ----------
+  function txt(s, x, y, size, color, align, font) {
+    g.font = size + 'px ' + (font || 'Inter, system-ui, sans-serif'); g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(s, x, y);
+  }
+  function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+  function draw() {
+    var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b0b14'); bg.addColorStop(1, '#1a0f2e');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 3; i++) {
+      g.fillStyle = i % 2 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.05)'; g.fillRect(i * 180, 0, 180, H);
+    }
+    g.strokeStyle = 'rgba(37,244,238,0.25)'; g.lineWidth = 2; g.setLineDash([14, 14]);
+    g.beginPath(); g.moveTo(180, 0); g.lineTo(180, H); g.moveTo(360, 0); g.lineTo(360, H); g.stroke(); g.setLineDash([]);
+
+    S.items.forEach(function (o) {
+      g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(LX[o.lane], o.y, 20, 0, 7); g.fill();
+      txt('★', LX[o.lane], o.y + 9, 26, '#7a5a00', 'center');
+    });
+    S.obs.forEach(function (o) {
+      g.fillStyle = '#fe2c55'; rr(LX[o.lane] - 50, o.y - 32, 100, 64, 10); g.fill();
+      g.fillStyle = 'rgba(0,0,0,0.25)'; rr(LX[o.lane] - 50, o.y + 10, 100, 22, 10); g.fill();
+      txt('!', LX[o.lane], o.y + 12, 40, '#fff', 'center', 'Bungee, Impact, sans-serif');
+    });
+
+    // herói
+    if (!S.over) {
+      if (S.shield > 0) { g.strokeStyle = '#25f4ee'; g.lineWidth = 4; g.beginPath(); g.arc(S.heroX, HERO_Y, 46, 0, 7); g.stroke(); }
+      g.fillStyle = '#25f4ee'; g.beginPath(); g.arc(S.heroX - 3, HERO_Y + 2, 32, 0, 7); g.fill();
+      g.fillStyle = '#fe2c55'; g.beginPath(); g.arc(S.heroX + 3, HERO_Y - 2, 32, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(S.heroX, HERO_Y, 30, 0, 7); g.fill();
+      g.fillStyle = '#0b0b14'; g.beginPath(); g.arc(S.heroX - 10, HERO_Y - 5, 5, 0, 7); g.arc(S.heroX + 10, HERO_Y - 5, 5, 0, 7); g.fill();
+    }
+
+    // votos ao vivo
+    var tally = [0, 0, 0], u;
+    for (u in S.votes) tally[S.votes[u].lane]++;
+    var tot = Math.max(1, tally[0] + tally[1] + tally[2]);
+    var names = ['ESQ', 'MEIO', 'DIR'];
+    for (i = 0; i < 3; i++) {
+      var pct = tally[i] / tot, bx = i * 180 + 16;
+      g.fillStyle = 'rgba(255,255,255,0.08)'; rr(bx, 880, 148, 34, 6); g.fill();
+      g.fillStyle = i === S.lastWinner ? '#ffd23f' : '#25f4ee'; rr(bx, 880, Math.max(6, 148 * pct), 34, 6); g.fill();
+      txt(names[i] + ' ' + tally[i], bx + 74, 903, 16, '#fff', 'center');
+    }
+    g.fillStyle = 'rgba(255,255,255,0.15)'; g.fillRect(16, 926, 508, 6);
+    g.fillStyle = '#fe2c55'; g.fillRect(16, 926, 508 * (S.voteT / VOTE_S), 6);
+    txt('Comente: esq, meio ou dir (ou 1, 2, 3)', W / 2, 952, 14, '#8a8aa8', 'center');
+
+    // HUD
+    txt('DEMOCRACIA NO CHAT', 20, 40, 22, '#fff', 'left', 'Bungee, Impact, sans-serif');
+    txt(Math.floor(S.score) + ' pts', W - 20, 40, 22, '#ffd23f', 'right', 'Bungee, Impact, sans-serif');
+    txt('Recorde ' + S.best, W - 20, 62, 14, '#8a8aa8', 'right');
+    for (i = 0; i < Math.max(3, S.lives); i++) {
+      g.fillStyle = i < S.lives ? '#fe2c55' : 'rgba(255,255,255,0.12)'; g.beginPath(); g.arc(30 + i * 28, 66, 9, 0, 7); g.fill();
+    }
+    if (S.shield > 0) txt('Escudo x' + S.shield, 20, 100, 15, '#25f4ee');
+    // barra de likes
+    g.fillStyle = 'rgba(255,255,255,0.1)'; rr(20, 112, 200, 12, 6); g.fill();
+    g.fillStyle = S.turbo > 0 ? '#ffd23f' : '#fe2c55'; rr(20, 112, Math.max(0, 200 * (S.turbo > 0 ? S.turbo / 6 : Math.min(1, S.turboMeter / 100))), 12, 6); g.fill();
+    txt(S.turbo > 0 ? 'TURBO' : 'Likes enchem o turbo', 230, 123, 13, '#8a8aa8');
+
+    // feed
+    S.feed.forEach(function (f, k) { g.globalAlpha = Math.min(1, f.a); txt(f.t, 20, 160 + k * 24, 15, f.c); g.globalAlpha = 1; });
+    S.pops.forEach(function (p) { g.globalAlpha = Math.max(0, p.a); txt(p.t, p.x, p.y, 26, p.c, 'center', 'Bungee, Impact, sans-serif'); g.globalAlpha = 1; });
+
+    if (S.flash > 0) { g.fillStyle = 'rgba(254,44,85,' + (S.flash * 0.6) + ')'; g.fillRect(0, 0, W, H); }
+
+    if (S.over) {
+      g.fillStyle = 'rgba(11,11,20,0.88)'; g.fillRect(0, 0, W, H);
+      txt('FIM DE JOGO', W / 2, 220, 44, '#fe2c55', 'center', 'Bungee, Impact, sans-serif');
+      txt(Math.floor(S.score) + ' pontos', W / 2, 270, 26, '#ffd23f', 'center');
+      txt('Quem mais guiou o grupo', W / 2, 340, 18, '#25f4ee', 'center');
+      var top = Object.keys(S.points).map(function (k) { return [k, S.points[k]]; })
+        .sort(function (a, b) { return b[1].p - a[1].p; }).slice(0, 5);
+      if (!top.length) txt('Ninguém votou nessa rodada', W / 2, 390, 16, '#8a8aa8', 'center');
+      top.forEach(function (t, k) {
+        txt((k + 1) + '. @' + t[0], 120, 392 + k * 40, 22, '#fff', 'left');
+        txt(t[1].p + ' votos', W - 120, 392 + k * 40, 22, '#ffd23f', 'right');
+      });
+      txt('Nova partida em ' + Math.ceil(S.overT) + 's', W / 2, 700, 20, '#8a8aa8', 'center');
+    }
+  }
+
+  var last = performance.now();
+  function loop(t) {
+    var dt = Math.min(0.05, (t - last) / 1000); last = t;
+    update(dt); draw(); requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
