@@ -1,0 +1,37 @@
+# Balada do Jogatrix (TikTok LIVE)
+
+Arquivos: index.html, server.js, package.json, README.md
+
+## Como atualizar
+1. No GitHub, abra cada arquivo, toque no lápis, cole o conteúdo novo e salve (Commit).
+2. No Render: Manual Deploy > Deploy latest commit.
+3. Abra o endereço do Render e toque na tela uma vez (tela cheia).
+
+## Variável no Render
+TIKTOK_USER = seu usuário do TikTok, sem @ (Environment).
+
+## O que aparece
+Só a balada e os bonecos com o nome em cima. Nenhum painel ou texto na tela.
+
+## Danças
+- Todos dançam sempre, cada um com um estilo base.
+- Curtida: pulão, disco ou robô (muda a cada curtida).
+- Novo seguidor: giro com corações.
+- Presente: mortal, estrela, break, moonwalk ou helicóptero (depende do presente). Presente grande faz todo mundo dançar junto.
+
+## Voz do DJ
+O DJ fala o nome de quem chega ("Seja bem-vindo, fulano!") e agradece curtidas, seguidores e presentes. Usa a voz do celular em português. A voz só liga depois do primeiro toque na tela. Para desligar, coloque ?voz=0 no final do endereço.
+
+## Quem aparece
+Só quem está na live naquele momento. O servidor lê a quantidade de espectadores que o TikTok informa; quando ela cai, somem os bonecos de quem está há mais tempo sem fazer nada. Quando a live termina, todos somem. O TikTok não avisa quem saiu, então a escolha é pelo mais parado. Sem a contagem, some quem ficar 10 minutos sem curtir, comentar ou entrar de novo (mude com ?ttl=minutos no endereço).
+
+Quem entra, comenta, curte, segue, compartilha ou manda presente ganha um boneco. A pista comporta 56 bonecos; se encher, quem entra só pela lista de espectadores não tira ninguém.
+
+## Conferir a ligação
+Abra o endereço do jogo com ?debug=1 no final para ver o texto de status da conexão. Também dá para abrir /status.
+
+## Se não conectar
+1. A live precisa estar no ar. O jogo tenta de novo sozinho a cada 20 segundos.
+2. No Render, em Environment, TIKTOK_USER pode ser o usuário, o @usuario ou o link da live.
+3. Abra /status: o campo estado diz "aguardando a live ligar", "erro ao conectar" ou "conectado", e erro mostra o motivo.
+4. Opcional: se o erro falar de limite ou assinatura, crie uma chave grátis em eulerstream.com e coloque em Environment com o nome SIGN_API_KEY.
