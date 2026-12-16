@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ARENA - Poderes + Sons</title>
+<title>ARENA - Demo Live</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
@@ -23,201 +23,30 @@ body{background:#05001a;background-image:radial-gradient(circle at 50% 50%, #2a0
 .jogadores-top b{font-size:20px;color:#00ff88}
 .jogadores-top span{font-size:10px;color:#ccc;display:block}
 .giftbar{display:flex;gap:8px;overflow-x:auto;padding:8px;background:#2a0a4a}
-.gift{flex:0 0 auto;width:84px;text-align:center;background:linear-gradient(180deg,#1e0f4a,#120a35);border:1px solid #444;border-radius:12px;padding:8px 4px;position:relative;overflow:hidden}
+.gift{flex:0 0 auto;width:84px;text-align:center;background:linear-gradient(180deg,#1e0f4a,#120a35);border:1px solid #444;border-radius:12px;padding:8px 4px}
 .gift.usando{animation:brilhar .6s}
 @keyframes brilhar{0%{transform:scale(1)}50%{transform:scale(1.15);box-shadow:0 0 25px #fff}100%{transform:scale(1)}}
 .gift .e{font-size:30px}.gift b{font-size:11px;display:block}.gift span{font-size:9px;color:#ffcc00}
 .gift .poder{font-size:8px;color:#aaa;display:block}
-.arena-wrap{flex:1;padding:8px;min-height:280px}
+.arena-wrap{flex:1;padding:8px;min-height:280px;position:relative}
 #arena{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.22) 0%, transparent 18%),radial-gradient(circle at 30% 30%, rgba(0,229,255,.28) 0%, transparent 35%),radial-gradient(circle at 70% 60%, rgba(255,0,170,.22) 0%, transparent 38%),radial-gradient(circle at 50% 50%, #5a2ab0 0%, #2a1a6a 32%, #1a0a4a 58%, #0a0a2e 82%, #05001a 100%);border:3px solid #00e5ff;box-shadow:0 0 25px rgba(0,229,255,.45), inset 0 0 60px rgba(0,0,0,.75)}
 #arena.treme{animation:tremeArena .5s}
 @keyframes tremeArena{0%,100%{transform:translate(0)}25%{transform:translate(-8px,4px)}50%{transform:translate(8px,-4px)}75%{transform:translate(-5px,-5px)}}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
 #flash.ligar{animation:flash .4s}
 @keyframes flash{0%{opacity:.8}100%{opacity:0}}
-.player{position:absolute;width:58px;height:58px;border-radius:50%;background:#111;z-index:2;will-change:transform,left,top;transition:filter .3s}
+.player{position:absolute;width:58px;height:58px;border-radius:50%;background:#111;z-index:2;will-change:transform,left,top}
 .player .spin{width:100%;height:100%;border-radius:50%;animation:girar 0.6s linear infinite}
 @keyframes girar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .player img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .player .name{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;background:rgba(0,0,0,.88);padding:1px 6px;border-radius:8px;white-space:nowrap;z-index:5}
 .player .hp{position:absolute;top:-9px;left:0;width:100%;height:5px;background:#333;border-radius:5px;overflow:hidden;z-index:5}
-.player .hp i{display:block;height:100%;background:#00ff88;transition:width .3s}
+.player .hp i{display:block;height:100%;background:#00ff88}
 .player.king{width:72px;height:72px;z-index:5}
 .player.king::before{content:'👑';position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:20px;z-index:6}
 .player.congelado{filter:brightness(1.4) hue-rotate(180deg) saturate(2)}
-.player.congelado .spin{animation:girar 2s linear infinite}
-.player.cura{filter:brightness(1.5) drop-shadow(0 0 10px #00ff88)}
-.player.queimado{filter:brightness(1.3) hue-rotate(-40deg)}
 .effect{position:absolute;font-size:32px;pointer-events:none;animation:pop 1s forwards;z-index:20;text-shadow:0 0 15px #fff;white-space:nowrap}
 @keyframes pop{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.7) translateY(-55px);opacity:0}}
 .particula{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:25;animation:voar 0.8s forwards}
-@keyframes voar{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
-#vazio{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;font-size:13px;width:90%;z-index:1}
-#vazio b{font-size:16px;color:#fff;display:block;margin-bottom:4px}
-.ranking{display:flex;gap:8px;padding:8px;overflow-x:auto;background:#0a0a2e;min-height:56px}
-.rank{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:#1a1a4a;border:1px solid #333;border-radius:12px;padding:5px 10px;min-width:165px}
-.rank img{width:34px;height:34px;border-radius:50%;object-fit:cover}
-.chat{padding:6px 10px;background:#000;font-size:12px;max-height:60px;overflow:hidden}
-#msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.92);border:2px solid #ffcc00;padding:14px 20px;border-radius:16px;font-size:19px;font-weight:900;display:none;z-index:100;text-align:center;max-width:90%}
-#demoBadge{position:fixed;top:4px;right:4px;background:#ff00aa;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:900;display:none;z-index:99}
-#poderAtual{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);border:2px solid #ff00aa;padding:8px 16px;border-radius:20px;font-size:14px;font-weight:900;display:none;z-index:99;white-space:nowrap}
-</style>
-</head>
-<body>
-<div id="demoBadge">MODO DEMO</div>
-<div id="poderAtual"></div>
-<div id="msg"></div>
-<div class="topbar">
-  <div class="vencedor" id="boxVencedor"><img id="fotoVencedor" src=""><div class="info"><b>👑 VENCEDOR</b><span id="nomeVencedor"></span><small id="hpVencedor"></small></div></div>
-  <div class="contagem"><div id="timerBig">10:00</div><small>PARTIDA AUTOMÁTICA</small><br><span id="status">● CONECTANDO...</span></div>
-  <div class="jogadores-top"><b id="qtdJogadores">0</b><span>JOGADORES<br>NA ARENA</span></div>
-</div>
-<div class="giftbar" id="giftbar"></div>
-<div class="arena-wrap"><div id="arena"><div id="flash"></div><div id="vazio"><b>⚔️ ARENA VAZIA</b>Curta a live e comente ENTRAR<br>para entrar com sua foto!</div></div></div>
-<div class="ranking" id="ranking"></div>
-<div class="chat" id="chat"><div><b>Sistema:</b> Automático! Curtida = dano • Presente = poder • ENTRAR = entrar</div></div>
-<script>
-const urlParams = new URLSearchParams(window.location.search);
-const DEMO = urlParams.get('demo') === '1';
-if(DEMO) document.getElementById('demoBadge').style.display='block';
-let players=[], time=600, interval=null, jogoRodando=false, vencedorAtual=null;
-const cores=['#ff00aa','#00e5ff','#00ff88','#ffcc00','#ff3300','#aa00ff','#ff8800','#00ffcc','#ff66cc','#66ff00','#3366ff','#ff0066'];
-// PODERES COM SOM + EFEITO
-const gifts=[
-  {n:'SURGE',e:'🌹',p:'Rosa',d:800,cor:'#ff3366',msg:'🌹 ROSA! CORTE DE ESPINHOS!',somTipo:'corte',poder:'corte'},
-  {n:'rocket',e:'🚀',p:'Foguete',d:2500,cor:'#ff8800',msg:'🚀 EXPLOSÃO! FOGUETE!',somTipo:'explosao',poder:'explosao'},
-  {n:'lasser',e:'🍩',p:'Donut',d:1200,cor:'#00e5ff',msg:'🍩 CONGELOU! GELO!',somTipo:'gelo',poder:'congelar'},
-  {n:'TWIZZ',e:'✨',p:'Brilho',d:-1500,cor:'#ffcc00',msg:'✨ CURA! +1500 HP!',somTipo:'cura',poder:'curar'},
-  {n:'LORD TWIZZ',e:'👑',p:'SUPER',d:4500,cor:'#ffcc00',msg:'👑 LORD TWIZZ! RAIO DOURADO!',somTipo:'trovao',poder:'raio'},
-  {n:'ultima',e:'📦',p:'Caixa',d:1800,cor:'#aa00ff',msg:'📦 SURPRESA! PODER ALEATÓRIO!',somTipo:'surpresa',poder:'surpresa'},
-];
-let audioCtx=null;
-function ctx(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
-function beep(freq, dur, tipo='sawtooth', vol=0.2, delay=0){
-  try{
-    let ac=ctx(); let t=ac.currentTime+delay;
-    let o=ac.createOscillator(), g=ac.createGain();
-    o.connect(g); g.connect(ac.destination); o.frequency.setValueAtTime(freq,t); o.type=tipo;
-    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.01,t+dur);
-    o.start(t); o.stop(t+dur);
-  }catch(e){}
-}
-function ruido(dur=0.4, vol=0.3){
-  try{
-    let ac=ctx(); let len=ac.sampleRate*dur; let buf=ac.createBuffer(1,len,ac.sampleRate); let d=buf.getChannelData(0);
-    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
-    let src=ac.createBufferSource(); src.buffer=buf; let g=ac.createGain(); g.gain.value=vol; src.connect(g); g.connect(ac.destination); src.start();
-  }catch(e){}
-}
-// SONS DE CADA PODER
-function somPoder(tipo){
-  if(tipo==='corte'){ beep(900,0.08,'square',0.15); beep(600,0.08,'square',0.15,0.08); beep(1200,0.12,'sawtooth',0.15,0.16); }
-  else if(tipo==='explosao'){ ruido(0.6,0.4); beep(120,0.5,'sine',0.35); beep(60,0.6,'sine',0.3,0.05); }
-  else if(tipo==='gelo'){ beep(1500,0.2,'sine',0.2); beep(2000,0.25,'sine',0.2,0.1); beep(2500,0.3,'sine',0.15,0.2); }
-  else if(tipo==='cura'){ beep(660,0.15,'sine',0.2); beep(880,0.15,'sine',0.2,0.12); beep(1100,0.2,'sine',0.2,0.24); beep(1320,0.25,'sine',0.2,0.36); }
-  else if(tipo==='trovao'){ ruido(0.3,0.35); beep(80,0.7,'sawtooth',0.4); beep(1500,0.08,'square',0.2,0.1); beep(1800,0.08,'square',0.2,0.18); }
-  else if(tipo==='surpresa'){ beep(400,0.1,'square',0.15); beep(600,0.1,'square',0.15,0.1); beep(800,0.1,'square',0.15,0.2); beep(1200,0.2,'square',0.2,0.3); }
-  else if(tipo==='curtida'){ beep(950,0.06,'sine',0.12); }
-  else if(tipo==='batida'){ ruido(0.08,0.15); beep(250,0.08,'square',0.12); }
-  else if(tipo==='entrar'){ beep(520,0.12,'sine',0.2); beep(780,0.15,'sine',0.2,0.1); }
-  else if(tipo==='vitoria'){ [523,659,784,1046].forEach((f,i)=>beep(f,0.25,'sine',0.22,i*0.15)); }
-  else if(tipo==='inicio'){ [440,550,660,880].forEach((f,i)=>beep(f,0.15,'square',0.15,i*0.1)); }
-}
-function mostrarPoder(txt, cor){
-  let el=document.getElementById('poderAtual'); el.innerText=txt; el.style.borderColor=cor; el.style.color=cor; el.style.display='block';
-  setTimeout(()=>el.style.display='none', 1800);
-}
-function flash(){ let f=document.getElementById('flash'); f.classList.remove('ligar'); void f.offsetWidth; f.classList.add('ligar'); }
-function tremerArena(){ let a=document.getElementById('arena'); a.classList.remove('treme'); void a.offsetWidth; a.classList.add('treme'); }
-function particulas(alvo, cor, qtd=12){
-  let arena=document.getElementById('arena');
-  for(let i=0;i<qtd;i++){
-    let p=document.createElement('div'); p.className='particula'; p.style.background=cor; p.style.left=alvo.x+'%'; p.style.top=alvo.y+'%';
-    p.style.setProperty('--dx', (Math.random()*120-60)+'px'); p.style.setProperty('--dy', (Math.random()*120-60)+'px');
-    arena.appendChild(p); setTimeout(()=>p.remove(),800);
-  }
-}
-function showMsg(t){let m=document.getElementById('msg'); m.innerText=t; m.style.display='block'; setTimeout(()=>m.style.display='none',1500);}
-function renderGifts(){
-  document.getElementById('giftbar').innerHTML=gifts.map((g,i)=>`<div class="gift" id="gift-${i}" style="border-color:${g.cor};box-shadow:0 0 10px ${g.cor}55"><div class="e">${g.e}</div><b>${g.n}</b><span>${g.p}</span><span class="poder">${g.poder==='corte'?'✂️ Corte':g.poder==='explosao'?'💥 Explode':g.poder==='congelar'?'🧊 Congela':g.poder==='curar'?'💚 Cura':g.poder==='raio'?'⚡ Raio':g.poder==='surpresa'?'🎲 Aleatório':''}</span></div>`).join('');
-}
-function piscarGift(idx){
-  let el=document.getElementById('gift-'+idx); if(el){ el.classList.remove('usando'); void el.offsetWidth; el.classList.add('usando'); }
-}
-function mostrarVencedor(p, texto){
-  document.getElementById('boxVencedor').classList.add('mostrar');
-  document.getElementById('fotoVencedor').src=p.foto;
-  document.getElementById('nomeVencedor').innerText='@'+p.nome;
-  document.getElementById('hpVencedor').innerText=texto||('HP: '+(p.hp/1000).toFixed(1)+'K • Líder');
-}
-function atualizarVencedor(){
-  if(!players.length) return;
-  let top=[...players].sort((a,b)=>b.hp-a.hp)[0];
-  if(jogoRodando) mostrarVencedor(top);
-  document.getElementById('qtdJogadores').innerText=players.filter(p=>p.alive).length;
-}
-function addPlayer(nome, foto){
-  let n=(nome||'').trim(); if(!n) return;
-  if(players.find(p=>p.nome===n)) return;
-  if(players.length>=20) return;
-  let cor=cores[players.length%cores.length];
-  let f=foto||`https://i.pravatar.cc/150?img=${(n.length*7%70)+1}`;
-  let ang=Math.random()*Math.PI*2;
-  players.push({nome:n,foto:f,hp:15000,cor:cor,x:30+Math.random()*40,y:30+Math.random()*40,vx:Math.cos(ang)*0.9,vy:Math.sin(ang)*0.9,alive:true,vel:0.9+Math.random()*0.6,congelado:false});
-  showMsg('👋 @'+n+' entrou!'); somPoder('entrar'); render(); atualizarVencedor();
-  if(players.length>=2 && !jogoRodando){ showMsg('⚔️ 2 JOGADORES! COMEÇANDO...'); setTimeout(()=>startGame(),2000); }
-}
-function render(){
-  let arena=document.getElementById('arena');
-  let vazio=document.getElementById('vazio');
-  if(vazio) vazio.style.display=players.length?'none':'block';
-  arena.querySelectorAll('.player, .effect, .particula').forEach(e=>{ if(!e.classList.contains('particula')) e.remove(); });
-  let sorted=[...players].sort((a,b)=>b.hp-a.hp);
-  players.filter(p=>p.alive).forEach(p=>{
-    let isKing=sorted[0]===p && jogoRodando;
-    let d=document.createElement('div'); d.className='player '+(isKing?'king':'')+(p.congelado?' congelado':'');
-    d.style.left=p.x+'%'; d.style.top=p.y+'%'; d.style.border=`3px solid ${p.cor}`; d.style.boxShadow=`0 0 18px ${p.cor}, 0 0 35px ${p.cor}99`;
-    d.innerHTML=`<div class="hp"><i style="width:${Math.max(0,p.hp/150)}%"></i></div><div class="spin"><img src="${p.foto}" onerror="this.src='https://i.pravatar.cc/150?img=12'"></div><div class="name">@${p.nome}</div>${p.congelado?'<div style="position:absolute;top:-4px;right:-4px;font-size:16px">🧊</div>':''}`;
-    arena.appendChild(d);
-  });
-  document.getElementById('ranking').innerHTML=sorted.map((p,i)=>`<div class="rank" style="border-color:${p.cor}"><img src="${p.foto}" style="border:2px solid ${p.cor}"><div><b>#${i+1} @${p.nome}</b><br><span style="color:${p.cor}">HP: ${(p.hp/1000).toFixed(1)}K ${p.alive?'🟢':'💀'}</span></div></div>`).join('');
-}
-function motorBeyblade(){
-  if(!jogoRodando) return;
-  let vivos=players.filter(p=>p.alive);
-  for(let p of vivos){
-    if(p.congelado){ p.vel=0.2; } else { p.vel=0.9+0.3; }
-    p.x+=p.vx * p.vel; p.y+=p.vy * p.vel;
-    if(p.x<8){p.x=8; p.vx=Math.abs(p.vx);}
-    if(p.x>78){p.x=78; p.vx=-Math.abs(p.vx);}
-    if(p.y<8){p.y=8; p.vy=Math.abs(p.vy);}
-    if(p.y>72){p.y=72; p.vy=-Math.abs(p.vy);}
-    for(let o of vivos){
-      if(o===p) continue;
-      let dx=p.x-o.x, dy=p.y-o.y, dist=Math.sqrt(dx*dx+dy*dy);
-      if(dist<9 && dist>0){
-        p.vx=(dx/dist)*1.2; p.vy=(dy/dist)*1.2;
-        o.vx=-(dx/dist)*1.2; o.vy=-(dy/dist)*1.2;
-        let dano=Math.floor(120+Math.random()*250);
-        if(!o.congelado){ o.hp-=dano; }
-        p.hp-=Math.floor(dano*0.5);
-        if(o.hp<=0){o.hp=0; o.alive=false; showMsg('💥 @'+o.nome+' foi jogado pra fora!');}
-        if(p.hp<=0){p.hp=0; p.alive=false;}
-        showEffect(o,'💥 -'+dano); somPoder('batida'); particulas(o,'#ffcc00',8); atualizarVencedor();
-      }
-    }
-  }
-  render(); checkWinner();
-}
-setInterval(motorBeyblade, 50);
-function showEffect(a,t){let ar=document.getElementById('arena'); let ef=document.createElement('div'); ef.className='effect'; ef.innerText=t; ef.style.left=a.x+'%'; ef.style.top=a.y+'%'; ar.appendChild(ef); setTimeout(()=>ef.remove(),900);}
-function curtida(quem){
-  if(!players.length || !jogoRodando) return;
-  let vivos=players.filter(p=>p.alive); if(!vivos.length) return;
-  let alvo=vivos[Math.floor(Math.random()*vivos.length)];
-  let dano=80+Math.floor(Math.random()*120);
-  alvo.hp-=dano;
-  alvo.vx=(Math.random()*2-1)*1.2; alvo.vy=(Math.random()*2-1)*1.2;
-  if(alvo.hp<=0){alvo.hp=0; alvo.alive=false; showMsg('💀 @'+alvo.nome+' caiu por curtidas!');}
-  showEffect
+@keyframes voar{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var
 
