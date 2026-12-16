@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avatar Arena Live</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: radial-gradient(circle at center, #1e144f 0%, #09061a 100%);
+      color: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+    }
+    .top-bar {
+      width: 100%;
+      padding: 16px;
+      text-align: center;
+      background: rgba(10, 12, 35, 0.85);
+      border-bottom: 2px solid #4e6bff;
+      z-index: 2;
+    }
+    .timer {
+      display: inline-block;
+      padding: 6px 24px;
+      background: #141b4d;
+      border: 2px solid #6c8cff;
+      border-radius: 12px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffae00;
+      margin-bottom: 12px;
+    }
+    .gifts-guide {
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .gift-item {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    canvas {
+      flex: 1;
+      width: 100%;
+      max-width: 600px;
+    }
+    .leaderboard {
+      width: 100%;
+      max-width: 600px;
+      padding: 12px 16px;
+      background: rgba(8, 10, 28, 0.9);
+      border-top: 2px solid #4e6bff;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 12px;
+    }
+    .rank-card {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 6px;
+      border-radius: 6px;
+      border-left: 3px solid #ffae00;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="timer" id="timer">10:00</div>
+    <div class="gifts-guide">
+      <div class="gift-item">🌹 SURGE<br><small>Entra / Cresce</small></div>
+      <div class="gift-item">🍩 LASER<br><small>Ataque em Área</small></div>
+      <div class="gift-item">🎉 TWIZZ<br><small>Turbo Velocidade</small></div>
+      <div class="gift-item">👑 ULTIMATE<br><small>Gigante + Coroa</small></div>
+    </div>
+  </div>
+
+  <canvas id="arena"></canvas>
+
+  <div class="leaderboard" id="leaderboard"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
