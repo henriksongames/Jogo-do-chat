@@ -1,0 +1,4 @@
+html, body { margin: 0; height: 100%; background: #05031a; overflow: hidden; }
+body { display: flex; align-items: center; justify-content: center; }
+body.transparent { background: transparent; }
+canvas { display: block; }
