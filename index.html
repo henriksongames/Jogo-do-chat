@@ -3,61 +3,78 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>AVATAR ARENA - Automático</title>
+<title>ARENA - Beyblade Automático</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#05001a;background-image:radial-gradient(circle at 50% 50%, #2a0a5a 0%, #0a0a2e 60%, #05001a 100%);color:#fff;height:100vh;overflow:hidden;display:flex;flex-direction:column}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:linear-gradient(90deg,#1a0a3a,#2a0a5a)}
-.host{display:flex;align-items:center;gap:8px}
-.host .ava{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #ff00aa;box-shadow:0 0 14px #ff00aa}
-.timer-box{background:#000;border:2px solid #00e5ff;padding:4px 12px;border-radius:12px;text-align:center}
-#timer{font-size:22px;font-weight:900;color:#ffcc00}
+/* TOPO LIMPO */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:linear-gradient(90deg,#1a0a3a,#2a0a5a);border-bottom:1px solid rgba(255,255,255,.1)}
+/* VENCEDOR NO LUGAR DA FOTO */
+.vencedor{display:flex;align-items:center;gap:8px;min-width:140px}
+.vencedor img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #ffcc00;box-shadow:0 0 14px #ffcc00}
+.vencedor .info b{font-size:12px;display:block;color:#ffcc00}
+.vencedor .info span{font-size:11px;color:#fff}
+/* CONTAGEM NO LUGAR DO LIVE FEST */
+.contagem{text-align:center}
+#timerBig{font-size:32px;font-weight:900;color:#ffcc00;text-shadow:0 0 15px #ffcc00;line-height:1}
+.contagem small{font-size:9px;color:#00e5ff;letter-spacing:1px}
+.jogadores-top{text-align:right;min-width:100px}
+.jogadores-top b{font-size:18px;color:#00ff88}
+.jogadores-top span{font-size:10px;color:#ccc;display:block}
 #status{font-size:9px;color:#00ff88}
 .giftbar{display:flex;gap:8px;overflow-x:auto;padding:8px;background:#2a0a4a}
-.gift{flex:0 0 auto;width:84px;text-align:center;background:linear-gradient(180deg,#1e0f4a,#120a35);border:1px solid #444;border-radius:12px;padding:8px 4px;cursor:pointer}
-.gift:active{transform:scale(.92)}
+.gift{flex:0 0 auto;width:84px;text-align:center;background:linear-gradient(180deg,#1e0f4a,#120a35);border:1px solid #444;border-radius:12px;padding:8px 4px}
 .gift .e{font-size:30px}.gift b{font-size:11px;display:block}.gift span{font-size:9px;color:#ffcc00}
-.arena-wrap{flex:1;padding:8px}
+.arena-wrap{flex:1;padding:8px;min-height:280px}
 #arena{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.22) 0%, transparent 18%),radial-gradient(circle at 30% 30%, rgba(0,229,255,.28) 0%, transparent 35%),radial-gradient(circle at 70% 60%, rgba(255,0,170,.22) 0%, transparent 38%),radial-gradient(circle at 50% 50%, #5a2ab0 0%, #2a1a6a 32%, #1a0a4a 58%, #0a0a2e 82%, #05001a 100%);border:3px solid #00e5ff;box-shadow:0 0 25px rgba(0,229,255,.45), inset 0 0 60px rgba(0,0,0,.75)}
-.player{position:absolute;width:58px;height:58px;border-radius:50%;background:#111;transition:all .35s;cursor:pointer;z-index:2}
+/* BEYBLADE - GIRA SEM PARAR */
+.player{position:absolute;width:58px;height:58px;border-radius:50%;background:#111;z-index:2;will-change:transform,left,top}
+.player .spin{width:100%;height:100%;border-radius:50%;animation:girar 0.6s linear infinite}
+@keyframes girar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .player img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.player .name{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;background:rgba(0,0,0,.88);padding:1px 6px;border-radius:8px;white-space:nowrap}
-.player .hp{position:absolute;top:-9px;left:0;width:100%;height:5px;background:#333;border-radius:5px;overflow:hidden}
+.player .name{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;background:rgba(0,0,0,.88);padding:1px 6px;border-radius:8px;white-space:nowrap;z-index:5}
+.player .hp{position:absolute;top:-9px;left:0;width:100%;height:5px;background:#333;border-radius:5px;overflow:hidden;z-index:5}
 .player .hp i{display:block;height:100%;background:#00ff88}
 .player.king{width:72px;height:72px;z-index:5}
-.player.king::before{content:'👑';position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:20px}
-.effect{position:absolute;font-size:34px;pointer-events:none;animation:pop 1s forwards;z-index:20;text-shadow:0 0 15px #fff}
-@keyframes pop{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.8) translateY(-60px);opacity:0}}
-.ranking{display:flex;gap:8px;padding:8px;overflow-x:auto;background:#0a0a2e}
+.player.king::before{content:'👑';position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:20px;z-index:6}
+.player.batendo{animation:tremer .2s}
+@keyframes tremer{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.effect{position:absolute;font-size:30px;pointer-events:none;animation:pop 1s forwards;z-index:20;text-shadow:0 0 15px #fff}
+@keyframes pop{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6) translateY(-50px);opacity:0}}
+#vazio{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;font-size:13px;width:90%;z-index:1}
+#vazio b{font-size:16px;color:#fff;display:block;margin-bottom:4px}
+.ranking{display:flex;gap:8px;padding:8px;overflow-x:auto;background:#0a0a2e;min-height:56px}
 .rank{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:#1a1a4a;border:1px solid #333;border-radius:12px;padding:5px 10px;min-width:165px}
 .rank img{width:34px;height:34px;border-radius:50%;object-fit:cover}
-.controls{padding:8px;background:#120a35;display:flex;flex-direction:column;gap:6px}
-.row{display:flex;gap:6px}
-.controls input{flex:1;padding:11px;border-radius:20px;border:none;outline:none;font-size:14px}
+.controls{padding:8px;background:#120a35;display:flex;gap:6px}
 .controls button{padding:11px 14px;border:none;border-radius:20px;font-weight:800;cursor:pointer;font-size:13px;flex:1}
-.btn-add{background:#00ff88}.btn-start{background:#ffcc00}.btn-sound{background:#00e5ff}.btn-reset{background:#ff3366;color:#fff}
+.btn-sound{background:#00e5ff}.btn-reset{background:#ff3366;color:#fff}
 .chat{padding:6px 10px;background:#000;font-size:12px;max-height:60px;overflow:hidden}
 #msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.92);border:2px solid #ffcc00;padding:14px 20px;border-radius:16px;font-size:19px;font-weight:900;display:none;z-index:100;text-align:center;max-width:90%}
 </style>
 </head>
 <body>
 <div id="msg"></div>
+<!-- TOPO NOVO -->
 <div class="topbar">
-  <div class="host"><img class="ava" src="https://i.pravatar.cc/100?img=12"><div><b>AVATAR ARENA</b><br><span style="font-size:11px;color:#ffb3d9">❤️ LIVE • AUTOMÁTICO</span></div></div>
-  <div style="text-align:center"><div style="background:linear-gradient(90deg,#ff00aa,#ffcc00);color:#000;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:900">🎵 LIVE FEST 26</div><div style="font-size:10px;color:#ccc">Classificação de Jogos</div></div>
-  <div class="timer-box"><small style="font-size:9px;color:#00e5ff">10 MIN</small><br><span id="timer">10:00</span><br><span id="status">● CONECTANDO...</span></div>
+  <div class="vencedor">
+    <img id="fotoVencedor" src="https://i.pravatar.cc/100?img=12">
+    <div class="info"><b>👑 VENCEDOR</b><span id="nomeVencedor">@aguardando...</span><br><span id="hpVencedor" style="color:#00ff88;font-size:10px">Aguardando rodada</span></div>
+  </div>
+  <div class="contagem"><div id="timerBig">10:00</div><small>PARTIDA AUTOMÁTICA</small><br><span id="status" style="font-size:9px">● CONECTANDO...</span></div>
+  <div class="jogadores-top"><b id="qtdJogadores">0</b><span>JOGADORES<br>NA ARENA</span></div>
 </div>
 <div class="giftbar" id="giftbar"></div>
-<div class="arena-wrap"><div id="arena"></div></div>
+<div class="arena-wrap"><div id="arena"><div id="vazio"><b>⚔️ ARENA VAZIA</b>Comente ENTRAR na live<br>para entrar com sua foto!</div></div></div>
 <div class="ranking" id="ranking"></div>
 <div class="controls">
-  <div class="row"><input id="nome" placeholder="Nome manual (se precisar)..."><button class="btn-add" onclick="addPlayer()">+ Jogador</button></div>
-  <div class="row"><button class="btn-start" onclick="startGame()">▶ Iniciar 10 Min</button><button class="btn-sound" onclick="toggleSom()">🔊 Som: ON</button><button class="btn-reset" onclick="resetGame()">↺ Resetar</button></div>
+  <button class="btn-sound" onclick="toggleSom()">🔊 Som: ON</button>
+  <button class="btn-reset" onclick="resetGame()">↺ Nova Rodada</button>
 </div>
-<div class="chat" id="chat"><div><b>Sistema:</b> Automático ligado! Comente ENTRAR na live para entrar.</div></div>
+<div class="chat" id="chat"><div><b>Sistema:</b> Automático! Comente ENTRAR para batalhar. Presente = poder automático.</div></div>
 <script>
-let players=[], time=600, interval=null, somOn=true;
+let players=[], time=600, interval=null, somOn=true, jogoRodando=false, vencedorAtual=null;
 const cores=['#ff00aa','#00e5ff','#00ff88','#ffcc00','#ff3300','#aa00ff','#ff8800','#00ffcc','#ff66cc','#66ff00','#3366ff','#ff0066'];
 const gifts=[
   {n:'SURGE',e:'🌹',p:'Rosa - Ataque',d:800,som:440,cor:'#ff3366',msg:'🌹 ROSA! Ataque!'},
@@ -71,66 +88,160 @@ let audioCtx=null;
 function tocarSom(f,dur=0.25){if(!somOn) return; try{if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); let o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination); o.frequency.value=f; o.type='sawtooth'; g.gain.setValueAtTime(0.22,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+dur); o.start(); o.stop(audioCtx.currentTime+dur);}catch(e){}}
 function toggleSom(){somOn=!somOn; document.querySelector('.btn-sound').innerText=somOn?'🔊 Som: ON':'🔇 Som: OFF';}
 function showMsg(t){let m=document.getElementById('msg'); m.innerText=t; m.style.display='block'; setTimeout(()=>m.style.display='none',1500);}
-function renderGifts(){document.getElementById('giftbar').innerHTML=gifts.map((g,i)=>`<div class="gift" style="border-color:${g.cor};box-shadow:0 0 10px ${g.cor}55" onclick="usarPresente(${i})"><div class="e">${g.e}</div><b>${g.n}</b><span>${g.p}</span></div>`).join('');}
+function renderGifts(){document.getElementById('giftbar').innerHTML=gifts.map((g)=>`<div class="gift" style="border-color:${g.cor};box-shadow:0 0 10px ${g.cor}55"><div class="e">${g.e}</div><b>${g.n}</b><span>${g.p}</span></div>`).join('');}
+function atualizarVencedor(){
+  if(!players.length) return;
+  let top=[...players].sort((a,b)=>b.hp-a.hp)[0];
+  document.getElementById('fotoVencedor').src=top.foto;
+  document.getElementById('nomeVencedor').innerText='@'+top.nome;
+  document.getElementById('hpVencedor').innerText='HP: '+(top.hp/1000).toFixed(1)+'K • Líder';
+  document.getElementById('qtdJogadores').innerText=players.filter(p=>p.alive).length;
+}
 function addPlayer(nome, foto){
-  let n=nome||document.getElementById('nome').value.trim()||'Jogador '+(players.length+1);
+  let n=(nome||'').trim(); if(!n) return;
   if(players.find(p=>p.nome===n)) return;
+  if(players.length>=20) return;
   let cor=cores[players.length%cores.length];
   let f=foto||`https://i.pravatar.cc/150?img=${(n.length*7%70)+1}`;
-  players.push({nome:n,foto:f,hp:15000,cor:cor,x:15+Math.random()*70,y:15+Math.random()*70,alive:true});
-  document.getElementById('nome').value=''; render(); tocarSom(520,0.15);
+  // Nasce com velocidade de Beyblade - direção aleatória
+  let ang=Math.random()*Math.PI*2;
+  players.push({nome:n,foto:f,hp:15000,cor:cor,x:30+Math.random()*40,y:30+Math.random()*40,vx:Math.cos(ang)*0.9,vy:Math.sin(ang)*0.9,alive:true,vel:0.9+Math.random()*0.6});
+  showMsg('👋 @'+n+' entrou!');
+  tocarSom(520,0.2); render(); atualizarVencedor();
+  // COMEÇA SOZINHO QUANDO TIVER 2 JOGADORES
+  if(players.length>=2 && !jogoRodando){
+    showMsg('⚔️ 2 JOGADORES! COMEÇANDO EM 3...2...1');
+    setTimeout(()=>startGame(), 3000);
+  }
 }
 function render(){
-  let arena=document.getElementById('arena'); arena.innerHTML='';
+  let arena=document.getElementById('arena');
+  let vazio=document.getElementById('vazio');
+  if(vazio) vazio.style.display=players.length?'none':'block';
+  arena.querySelectorAll('.player, .effect').forEach(e=>e.remove());
   let sorted=[...players].sort((a,b)=>b.hp-a.hp);
   players.filter(p=>p.alive).forEach(p=>{
-    let isKing=sorted[0]===p;
+    let isKing=sorted[0]===p && jogoRodando;
     let d=document.createElement('div'); d.className='player '+(isKing?'king':'');
     d.style.left=p.x+'%'; d.style.top=p.y+'%'; d.style.border=`3px solid ${p.cor}`; d.style.boxShadow=`0 0 18px ${p.cor}, 0 0 35px ${p.cor}99`;
-    d.innerHTML=`<div class="hp"><i style="width:${Math.max(0,p.hp/150)}%"></i></div><img src="${p.foto}" onerror="this.src='https://i.pravatar.cc/150?img=12'"><div class="name">${p.nome}</div>`;
-    d.onclick=()=>atacar(p,800); arena.appendChild(d);
+    d.innerHTML=`<div class="hp"><i style="width:${Math.max(0,p.hp/150)}%"></i></div><div class="spin"><img src="${p.foto}" onerror="this.src='https://i.pravatar.cc/150?img=12'"></div><div class="name">@${p.nome}</div>`;
+    arena.appendChild(d);
   });
-  document.getElementById('ranking').innerHTML=sorted.map((p,i)=>`<div class="rank" style="border-color:${p.cor}"><img src="${p.foto}" style="border:2px solid ${p.cor}"><div><b>#${i+1} ${p.nome}</b><br><span style="color:${p.cor}">HP: ${(p.hp/1000).toFixed(1)}K ${p.alive?'🟢':'💀'}</span></div></div>`).join('');
+  document.getElementById('ranking').innerHTML=sorted.map((p,i)=>`<div class="rank" style="border-color:${p.cor}"><img src="${p.foto}" style="border:2px solid ${p.cor}"><div><b>#${i+1} @${p.nome}</b><br><span style="color:${p.cor}">HP: ${(p.hp/1000).toFixed(1)}K ${p.alive?'🟢':'💀'}</span></div></div>`).join('');
 }
-function atacar(a,d){a.hp-=d; if(a.hp<=0){a.hp=0;a.alive=false; showMsg('💀 '+a.nome+' ELIMINADO!');} showEffect(a,'💥 -'+d); render(); checkWinner();}
-function showEffect(a,t){let ar=document.getElementById('arena'); let ef=document.createElement('div'); ef.className='effect'; ef.innerText=t; ef.style.left=a.x+'%'; ef.style.top=a.y+'%'; ar.appendChild(ef); setTimeout(()=>ef.remove(),1000);}
-function usarPresente(gi){
+// MOTOR BEYBLADE - MOVE, BATE E VOLTA
+function motorBeyblade(){
+  if(!jogoRodando) return;
+  let vivos=players.filter(p=>p.alive);
+  for(let p of vivos){
+    p.x+=p.vx * p.vel; p.y+=p.vy * p.vel;
+    // Bate na parede da arena redonda e volta
+    if(p.x<8){p.x=8; p.vx=Math.abs(p.vx);}
+    if(p.x>78){p.x=78; p.vx=-Math.abs(p.vx);}
+    if(p.y<8){p.y=8; p.vy=Math.abs(p.vy);}
+    if(p.y>72){p.y=72; p.vy=-Math.abs(p.vy);}
+    // Colisão Beyblade x Beyblade - tira HP quando bate
+    for(let o of vivos){
+      if(o===p) continue;
+      let dx=p.x-o.x, dy=p.y-o.y, dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<9 && dist>0){
+        // Rebote
+        p.vx=(dx/dist)*1.2; p.vy=(dy/dist)*1.2;
+        o.vx=-(dx/dist)*1.2; o.vy=-(dy/dist)*1.2;
+        // Dano da batida
+        let dano=Math.floor(120+Math.random()*250);
+        o.hp-=dano; p.hp-=Math.floor(dano*0.5);
+        if(o.hp<=0){o.hp=0; o.alive=false; showMsg('💥 @'+o.nome+' foi jogado pra fora!'); tocarSom(150,0.3);}
+        if(p.hp<=0){p.hp=0; p.alive=false;}
+        showEffect(o,'💥 -'+dano);
+        tocarSom(300,0.12);
+        atualizarVencedor();
+      }
+    }
+  }
+  render(); checkWinner();
+}
+setInterval(motorBeyblade, 50);
+function showEffect(a,t){let ar=document.getElementById('arena'); let ef=document.createElement('div'); ef.className='effect'; ef.innerText=t; ef.style.left=a.x+'%'; ef.style.top=a.y+'%'; ar.appendChild(ef); setTimeout(()=>ef.remove(),900);}
+function usarPresente(gi, quem){
   if(!players.length) return;
   let g=gifts[gi]; tocarSom(g.som,0.4);
   let vivos=players.filter(p=>p.alive); if(!vivos.length) return;
+  // Se o presente for de alguém, o alvo é aleatório, mas quem mandou ganha vantagem
   let alvo=vivos[Math.floor(Math.random()*vivos.length)];
-  showMsg(g.msg);
+  showMsg((quem?'@'+quem+' mandou ':'' )+g.msg);
   if(g.d<0){alvo.hp=Math.min(20000,alvo.hp - g.d); showEffect(alvo,'💚 +1500');}
-  else{alvo.hp-=g.d; if(alvo.hp<=0){alvo.hp=0;alvo.alive=false; showMsg('💀 '+alvo.nome+' ELIMINADO!');} showEffect(alvo,g.e+' -'+g.d);}
-  alvo.x=Math.max(5,Math.min(85,alvo.x+(Math.random()*24-12))); alvo.y=Math.max(5,Math.min(82,alvo.y+(Math.random()*24-12)));
-  render(); checkWinner();
+  else{
+    alvo.hp-=g.d;
+    // Empurra igual Beyblade quando leva poder
+    alvo.vx=(Math.random()*2-1)*1.8; alvo.vy=(Math.random()*2-1)*1.8;
+    if(alvo.hp<=0){alvo.hp=0;alvo.alive=false; showMsg('💀 @'+alvo.nome+' ELIMINADO!');}
+    showEffect(alvo,g.e+' -'+g.d);
+  }
+  render(); atualizarVencedor(); checkWinner();
 }
 function startGame(){
-  if(interval) return; tocarSom(880,0.4); showMsg('⚔️ COMEÇOU! 10 MINUTOS!');
+  if(jogoRodando) return; if(players.length<2) return;
+  jogoRodando=true; tocarSom(880,0.4); showMsg('⚔️ BATALHA BEYBLADE COMEÇOU!');
   interval=setInterval(()=>{
     time--; let m=String(Math.floor(time/60)).padStart(2,'0'); let s=String(time%60).padStart(2,'0');
-    document.getElementById('timer').innerText=m+':'+s;
+    document.getElementById('timerBig').innerText=m+':'+s;
     if(time==300) showMsg('⏰ FALTAM 5 MINUTOS!');
     if(time==60) showMsg('🔥 ÚLTIMO MINUTO!');
-    let vivos=players.filter(p=>p.alive);
-    if(vivos.length>1 && Math.random()>0.4){let a=vivos[Math.floor(Math.random()*vivos.length)]; a.hp-=Math.floor(Math.random()*400); if(a.hp<=0){a.hp=0;a.alive=false;} a.x=Math.max(5,Math.min(85,a.x+(Math.random()*16-8))); a.y=Math.max(5,Math.min(82,a.y+(Math.random()*16-8))); render(); checkWinner();}
-    if(time<=0){clearInterval(interval); let win=[...players].sort((a,b)=>b.hp-a.hp)[0]; showMsg('🏆 VENCEDOR: '+win.nome+'!');}
+    if(time<=0){
+      clearInterval(interval); jogoRodando=false;
+      let win=[...players].sort((a,b)=>b.hp-a.hp)[0];
+      vencedorAtual=win;
+      document.getElementById('fotoVencedor').src=win.foto;
+      document.getElementById('nomeVencedor').innerText='@'+win.nome;
+      document.getElementById('hpVencedor').innerText='🏆 VENCEDOR DA RODADA';
+      showMsg('🏆 VENCEDOR: @'+win.nome+'!');
+      tocarSom(880,0.8);
+      // Nova rodada automática em 10 segundos
+      setTimeout(()=>{ showMsg('🔄 NOVA RODADA EM 5s...'); setTimeout(resetGame,5000); }, 5000);
+    }
   },1000);
 }
-function checkWinner(){let v=players.filter(p=>p.alive); if(players.length>1 && v.length==1){clearInterval(interval);interval=null; showMsg('🏆 VENCEDOR: '+v[0].nome+'!');}}
-function resetGame(){players=[];time=600;clearInterval(interval);interval=null;document.getElementById('timer').innerText='10:00';render();}
+function checkWinner(){
+  let v=players.filter(p=>p.alive);
+  if(players.length>1 && v.length==1 && jogoRodando){
+    clearInterval(interval); jogoRodando=false;
+    let win=v[0]; vencedorAtual=win;
+    document.getElementById('fotoVencedor').src=win.foto;
+    document.getElementById('nomeVencedor').innerText='@'+win.nome;
+    document.getElementById('hpVencedor').innerText='🏆 VENCEDOR DA RODADA';
+    showMsg('🏆 VENCEDOR: @'+win.nome+'!');
+    tocarSom(880,0.8);
+    setTimeout(()=>{ showMsg('🔄 NOVA RODADA AUTOMÁTICA...'); setTimeout(resetGame,5000); }, 5000);
+  }
+}
+function resetGame(){
+  // Mantém o vencedor no topo, limpa arena pra próxima rodada
+  let fotoAntiga = vencedorAtual ? vencedorAtual.foto : document.getElementById('fotoVencedor').src;
+  let nomeAntigo = vencedorAtual ? vencedorAtual.nome : 'aguardando...';
+  players=[]; time=600; clearInterval(interval); interval=null; jogoRodando=false;
+  document.getElementById('timerBig').innerText='10:00';
+  if(vencedorAtual){
+    document.getElementById('fotoVencedor').src=fotoAntiga;
+    document.getElementById('nomeVencedor').innerText='@'+nomeAntigo;
+    document.getElementById('hpVencedor').innerText='🏆 ÚLTIMO VENCEDOR';
+  }
+  render(); atualizarVencedor();
+  document.getElementById('qtdJogadores').innerText='0';
+  showMsg('⚔️ NOVA RODADA! Comente ENTRAR');
+}
 renderGifts(); render();
-// --- AUTOMÁTICO ---
+// --- AUTOMÁTICO TOTAL ---
 const socket = io();
-socket.on('live', (d)=>{ document.getElementById('status').innerText='● '+d.msg; document.getElementById('status').style.color='#00ff88'; });
-socket.on('novo-jogador', (d)=>{ addPlayer(d.nome, d.foto); showMsg('👋 '+d.nome+' entrou!'); });
+socket.on('live', (d)=>{ document.getElementById('status').innerText='● '+d.msg; });
+socket.on('novo-jogador', (d)=>{ addPlayer(d.nome, d.foto); });
 socket.on('presente', (d)=>{
-  let mapa={'Rosa':'SURGE','Rose':'SURGE','rosa':'SURGE','Rocket':'rocket','rocket':'rocket','Donut':'lasser','Doughnut':'lasser','lasser':'lasser'};
+  let mapa={'Rosa':'SURGE','Rose':'SURGE','rosa':'SURGE','Rocket':'rocket','rocket':'rocket','Donut':'lasser','Doughnut':'lasser','lasser':'lasser','Flower':'SURGE','TikTok':'ultima'};
   let nomeP = mapa[d.tipo] || 'SURGE';
   let idx = gifts.findIndex(g=>g.n===nomeP);
-  if(idx>=0){ showMsg('🎁 '+d.quem+' enviou '+d.tipo); usarPresente(idx); }
+  if(idx>=0) usarPresente(idx, d.quem);
 });
-socket.on('chat', (d)=>{ document.getElementById('chat').innerHTML=`<div><b>${d.nome}</b>: ${d.texto}</div>`+document.getElementById('chat').innerHTML; });
+socket.on('chat', (d)=>{ document.getElementById('chat').innerHTML=`<div><b>@${d.nome}</b>: ${d.texto}</div>`+document.getElementById('chat').innerHTML; });
 </script>
 </body>
 </html>
