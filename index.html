@@ -9,91 +9,26 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
 body{background:#05001a;color:#fff;min-height:100vh;display:flex;flex-direction:column}
 .top{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#1a0a3a}
-#win{display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .5s}
+#win{display:flex;gap:8px;align-items:center;opacity:0}
 #win.on{opacity:1}
 #win img{width:48px;height:48px;border-radius:50%;border:2px solid gold;object-fit:cover}
 #timer{font-size:32px;font-weight:900;color:#ffcc00;text-align:center}
 #timer small{font-size:9px;color:#00e5ff;display:block}
 #qtd{font-size:18px;color:#00ff88;text-align:right}
-.gifts{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#2a0a4a}
-.g{flex:0 0 auto;width:80px;text-align:center;background:#1e0f4a;border:1px solid #444;border-radius:12px;padding:6px}
-.g b{font-size:10px;display:block}.g span{font-size:9px;color:#ffcc00}
+/* PRESENTES COM FUNÇÃO - CLICÁVEL */
+.gifts{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#2a0a4a;min-height:96px}
+.g{flex:0 0 auto;width:92px;text-align:center;background:linear-gradient(180deg,#1e0f4a,#120a35);border:2px solid #444;border-radius:14px;padding:7px 4px;cursor:pointer;position:relative}
+.g:active{transform:scale(.92)}
+.g.usando{animation:pisca .6s}
+@keyframes pisca{0%{transform:scale(1)}50%{transform:scale(1.12);box-shadow:0 0 22px #fff}100%{transform:scale(1)}}
+.g .emoji{font-size:30px;filter:drop-shadow(0 0 6px #fff)}
+.g b{font-size:11px;display:block;margin-top:2px}
+.g .dano{font-size:10px;color:#ffcc00;font-weight:800;display:block}
+.g .funcao{font-size:8px;color:#ccc;display:block;line-height:1.2;margin-top:2px}
 #wrap{flex:1;padding:10px;display:flex;justify-content:center;align-items:center}
 #arena{position:relative;width:92vw;height:92vw;max-width:440px;max-height:440px;min-width:320px;min-height:320px;border-radius:50%;overflow:hidden;border:4px solid #00e5ff;background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.25) 0%, transparent 20%),radial-gradient(circle at 30% 30%, rgba(0,229,255,.28) 0%, transparent 35%),radial-gradient(circle at 70% 60%, rgba(255,0,170,.22) 0%, transparent 38%),radial-gradient(circle at 50% 50%,#5a2ab0 0%,#2a1a6a 35%,#1a0a4a 60%,#0a0a2e 85%,#05001a 100%);box-shadow:0 0 30px rgba(0,229,255,.5), inset 0 0 60px rgba(0,0,0,.7)}
-#arena::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 15% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 32% 68%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 58% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 78% 38%,#aaffff 50%,transparent);opacity:.7;pointer-events:none}
-#arena::after{content:'';position:absolute;left:12%;top:12%;right:12%;bottom:12%;border-radius:50%;border:1px solid rgba(0,229,255,.25);pointer-events:none}
 .p{position:absolute;width:68px;height:68px;z-index:2}
 .p .blade{position:absolute;inset:-6px;border-radius:50%;animation:spinBlade .5s linear infinite}
 @keyframes spinBlade{to{transform:rotate(360deg)}}
-.p .blade i{position:absolute;width:12px;height:12px;background:var(--cor);clip-path:polygon(50% 0%,100% 100%,0% 100%);left:50%;top:-2px;transform-origin:50% 40px}
-.p .blade i:nth-child(1){transform:translateX(-50%) rotate(0deg)}
-.p .blade i:nth-child(2){transform:translateX(-50%) rotate(45deg)}
-.p .blade i:nth-child(3){transform:translateX(-50%) rotate(90deg)}
-.p .blade i:nth-child(4){transform:translateX(-50%) rotate(135deg)}
-.p .blade i:nth-child(5){transform:translateX(-50%) rotate(180deg)}
-.p .blade i:nth-child(6){transform:translateX(-50%) rotate(225deg)}
-.p .blade i:nth-child(7){transform:translateX(-50%) rotate(270deg)}
-.p .blade i:nth-child(8){transform:translateX(-50%) rotate(315deg)}
-.p .foto{position:absolute;inset:4px;border-radius:50%;overflow:hidden;border:3px solid var(--cor);box-shadow:0 0 15px var(--cor);background:#111;z-index:2}
-.p .foto img{width:100%;height:100%;object-fit:cover;display:block}
-.p .n{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;background:#000;padding:1px 5px;border-radius:8px;white-space:nowrap;z-index:5}
-.p .h{position:absolute;top:-10px;left:0;width:100%;height:5px;background:#333;border-radius:5px;overflow:hidden;z-index:5}
-.p .h i{position:static;width:auto;height:100%;background:#00ff88;display:block;clip-path:none;transform:none}
-.p.king{width:82px;height:82px}
-.p.king .blade i{transform-origin:50% 47px}
-.p.congelado .blade{animation:spinBlade 2s linear infinite}
-.p.congelado .foto{filter:brightness(1.4) hue-rotate(180deg)}
-.spark{position:absolute;width:4px;height:4px;border-radius:50%;pointer-events:none;z-index:30;box-shadow:0 0 6px #ffcc00}
-.spark.big{width:7px;height:7px;box-shadow:0 0 12px #fff,0 0 20px #ffcc00}
-.flashHit{position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,200,.9) 0%,rgba(255,200,0,.6) 40%,transparent 70%);pointer-events:none;z-index:29;transform:translate(-50%,-50%);animation:flashHit .3s forwards}
-@keyframes flashHit{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
-#vazio{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;width:90%;z-index:1}
-#rank{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#0a0a2e}
-.rk{display:flex;gap:6px;align-items:center;background:#1a1a4a;border-radius:12px;padding:5px 10px;white-space:nowrap;font-size:12px}
-.rk img{width:32px;height:32px;border-radius:50%;object-fit:cover}
-.rk b{color:#ffcc00}
-#liveBar{display:flex;gap:8px;padding:6px 8px;background:#000;font-size:11px}
-#chat{padding:6px 10px;background:#000;font-size:12px;max-height:80px;overflow:hidden}
-#msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000;border:2px solid #ffcc00;padding:14px;border-radius:14px;font-weight:900;display:none;z-index:99;text-align:center;max-width:90%}
-#banner{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ff00aa,#ff8800);padding:10px 16px;border-radius:20px;font-weight:900;display:none;z-index:98;white-space:nowrap}
-.ef{position:absolute;font-size:28px;pointer-events:none;z-index:20;animation:pop 1s forwards}
-@keyframes pop{to{transform:translateY(-50px) scale(1.5);opacity:0}}
-#arena.treme{animation:treme .3s}
-@keyframes treme{0%,100%{transform:translate(0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}}
-</style>
-</head>
-<body>
-<div id="msg"></div><div id="banner"></div>
-<div class="top">
-<!-- VENCEDOR SÓ APARECE NO FIM -->
-<div id="win"><img id="winFoto"><div><b style="color:#ffcc00;font-size:11px">👑 VENCEDOR</b><br><span id="winNome"></span><br><span id="winKills" style="font-size:10px;color:#00ff88"></span></div></div>
-<div id="timer">10:00<small>PARTIDA AUTOMÁTICA</small></div>
-<div id="qtd"><b id="qtdN">0</b><br><span style="font-size:10px;color:#ccc">JOGADORES</span></div>
-</div>
-<div class="gifts" id="gifts"></div>
-<div id="wrap"><div id="arena"><div id="vazio"><b>⚔️ ARENA VAZIA</b><br>Demo: gente entrando sozinha...</div></div></div>
-<div id="rank"></div>
-<div id="liveBar"><span>👁️ <b id="view">128</b></span><span>❤️ <b id="likes">0</b></span><span>🎁 <b id="gTotal">0</b></span><span style="margin-left:auto;color:#ff3366"><b>● AO VIVO</b></span></div>
-<div id="chat"><div><b>Sistema:</b> Vence quem mais eliminar! Demo simulando live...</div></div>
-<script>
-let DEMO = location.search.includes('demo=1');
-let P=[], time=600, timer=null, rodando=false, vencedor=null, likes=0, gTotal=0, viewers=128;
-let cores=['#ff00aa','#00e5ff','#00ff88','#ffcc00','#ff3300','#aa00ff','#ff8800','#00ffcc'];
-let G=[
- {n:'SURGE',e:'🌹',d:800,c:'#ff3366',msg:'🌹 ROSA!'},
- {n:'rocket',e:'🚀',d:2500,c:'#ff8800',msg:'🚀 EXPLOSÃO!'},
- {n:'lasser',e:'🍩',d:1200,c:'#00e5ff',msg:'🍩 CONGELOU!'},
- {n:'TWIZZ',e:'✨',d:-1500,c:'#ffcc00',msg:'✨ CURA!'},
- {n:'LORD TWIZZ',e:'👑',d:4500,c:'#ffcc00',msg:'👑 LORD TWIZZ!'},
- {n:'ultima',e:'📦',d:1800,c:'#aa00ff',msg:'📦 SURPRESA!'},
-];
-let AC=null;
-function som(f,d=0.2,t='sawtooth',v=0.2){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=f;o.type=t;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.01,AC.currentTime+d);o.start();o.stop(AC.currentTime+d);}catch(e){}}
-function ruido(d=0.15){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();let len=AC.sampleRate*d;let b=AC.createBuffer(1,len,AC.sampleRate);let ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);let s=AC.createBufferSource();s.buffer=b;let g=AC.createGain();g.gain.value=0.25;s.connect(g);g.connect(AC.destination);s.start();}catch(e){}}
-function msg(t){let m=document.getElementById('msg');m.innerText=t;m.style.display='block';setTimeout(()=>m.style.display='none',1600);}
-function chat(n,foto,txt){let c=document.getElementById('chat');let d=document.createElement('div');d.innerHTML=`<img src="${foto}" style="width:20px;height:20px;border-radius:50%;object-fit:cover"> <b>@${n}</b> ${txt}`;c.prepend(d);while(c.children.length>4)c.removeChild(c.lastChild);}
-function showGift(){document.getElementById('gifts').innerHTML=G.map(g=>`<div class="g" style="border-color:${g.c}"><div style="font-size:28px">${g.e}</div><b>${g.n}</b><span>${g.d<0?'Cura':g.d+' dano'}</span></div>`).join('');}
-// QUEM ELIMINOU MAIS GANHA
-function registrarKill(killerNome, vitimaNome){
-  if(!killerNome ||
+.p .blade i{position
   
