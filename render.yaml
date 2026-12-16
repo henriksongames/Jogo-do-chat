@@ -1,13 +1,14 @@
+
 services:
   - type: web
-    name: arena-live-survival
+    name: arena-live-3
     runtime: node
     plan: free
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
     envVars:
-      - key: NODE_VERSION
-        value: 20
-      - key: EVENT_TOKEN
-        generateValue: true
+      - key: TIKTOK_USER
+        value: @jogatrix3
+      - key: SIGN_API_KEY
+        generateValue: euler_ny9gYSG3ZWoepOP3daCy0LCsnhOSgY4aHUKFDP60pZb
