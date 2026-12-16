@@ -1,9 +1,8 @@
+
 {
-  "name": "arena-live-survival",
-  "version": "2.0.0",
+  "name": "arena-live-3",
+  "version": "3.0.0",
   "private": true,
-  "description": "Arena Live Survival para TikTok LIVE",
-  "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
