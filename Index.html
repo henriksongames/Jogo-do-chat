@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arena Battle - Live TikTok</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0a0a2e;color:#fff;overflow:hidden;height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:linear-gradient(90deg,#1a0a3a,#2a0a5a);border-bottom:2px solid #ff00ff}
+.host{display:flex;align-items:center;gap:8px}
+.host img{width:42px;height:42px;border-radius:50%;border:2px solid #ff00ff}
+.timer{background:#000;border:2px solid #00ffff;padding:6px 22px;font-size:24px;font-weight:900;color:#ffcc00;border-radius:10px;box-shadow:0 0 15px #00ffff}
+.gifts{display:flex;gap:10px;overflow-x:auto;padding:10px;background:#120a35;white-space:nowrap}
+.gift{flex:0 0 auto;text-align:center;cursor:pointer;background:#1e0f4a;border:2px solid #444;border-radius:12px;padding:8px;min-width:78px;transition:.2s}
+.gift:hover{border-color:#ff00ff;transform:scale(1.05)}
+.gift .emoji{font-size:28px}
+.gift b{display:block;font-size:11px;margin-top:3px}
+.gift span{font-size:10px;color:#ffcc00}
+#arena{position:relative;height:58vh;background:radial-gradient(circle,#2a1a6a 0%,#0a0a2e 70%);border:3px solid #00ffff;border-radius:50%;margin:10px;overflow:hidden}
+.player{position:absolute;width:64px;height:64px;border-radius:50%;border:3px solid #00ff00;text-align:center;cursor:pointer;transition:all .4s;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px}
+.player.king{border-color:gold;box-shadow:0 0 20px gold;width:78px;height:78px}
+.player .name{font-size:9px;background:#000;padding:1px 4px;border-radius:6px;margin-top:2px}
+.player .hpbar{width:100%;height:5px;background:#333;border-radius:3px;margin-top:2px;overflow:hidden}
+.player .hp{height:100%;background:#00ff00}
+.controls{display:flex;gap:8px;padding:8px;flex-wrap:wrap;justify-content:center}
+button{padding:10px 16px;border:none;border-radius:20px;font-weight:800;cursor:pointer}
+.btn-add{background:#00ff00}
+.btn-start{background:#ffcc00}
+.btn-reset{background:#ff3333;color:#fff}
+input{padding:10px;border-radius:20px;border:none;outline:none}
+.ranking{display:flex;gap:8px;padding:8px;overflow-x:auto;background:#0a0a2e}
+.rank{flex:0 0 auto;background:#1a1a4a;padding:8px 12px;border-radius:10px;font-size:12px;min-width:110px;border:1px solid #333}
+.rank b{color:#ffcc00}
+.effect{position:absolute;font-size:32px;pointer-events:none;animation:pop 1s forwards}
+@keyframes pop{0%{transform:scale(0.5);opacity:1}100%{transform:scale(1.5) translateY(-40px);opacity:0}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="host"><img src="https://i.pravatar.cc/100?img=12"><div><b>SEU @ AQUI</b><br>❤️ 4.5K</div></div>
+  <div class="timer" id="timer">09:17</div>
+  <div><b>LIVE FEST 26 🎵</b></div>
+</div>
+
+<div class="gifts" id="gifts"></div>
+
+<div id="arena"></div>
+
+<div class="controls">
+  <input id="nome" placeholder="Nome do jogador...">
+  <button class="btn-add" onclick="addPlayer()">+ Adicionar Jogador</button>
+  <button class="btn-start" onclick="startGame()">▶ Iniciar Batalha</button>
+  <button class="btn-reset" onclick="resetGame()">↺ Resetar</button>
+</div>
+
+<div class="ranking" id="ranking"></div>
+
+<script>
+let players=[]; let time=557; let interval=null;
+const giftList=[
+  {nome:'Rosa',emoji:'🌹',dano:10,preco:'1 moeda'},
+  {nome:'Rocket',emoji:'🚀',dano:25,preco:'100'},
+  {nome:'Lasser',emoji:'🍩',dano:15,preco:'50'},
+  {nome:'TWIZZ',emoji:'✨',dano:30,preco:'200'},
+  {nome:'LORD TWIZZ',emoji:'👑',dano:50,preco:'500'},
+  {nome:'SURGE',emoji:'🌹',dano:5,preco:'1'},
+];
+const avatares=['😈','🔥','👽','🤖','🦁','🐉','🦊','🐯','👻','💀','🦸','🧚'];
+
+function renderGifts(){
+  document.getElementById('gifts').innerHTML=giftList.map((g,i)=>`
+    <div class="gift" onclick="usarPresente(${i})"><div class="emoji">${g.emoji}</div><b>${g.nome}</b><span>${g.preco}</span></div>`).join('');
+}
+function addPlayer(){
+  let n=document.getElementById('nome').value.trim()||'Jogador '+(players.length+1);
+  let p={nome:n,hp:100,emoji:avatares[players.length%avatares.length],x:20+Math.random()*60,y:20+Math.random()*60,alive:true};
+  players.push(p); document.getElementById('nome').value=''; render();
+}
+function render(){
+  let arena=document.getElementById('arena');
+  arena.innerHTML=players.filter(p=>p.alive).map((p,idx)=>{
+    return `<div class="player ${idx==0?'king':''}" style="left:${p.x}%;top:${p.y}%">${p.emoji}<div class="name">${p.nome}</div><div class="hpbar"><div class="hp" style="width:${p.hp}%"></div></div></div>`
+  }).join('');
+  let sorted=[...players].sort((a,b)=>b.hp-a.hp);
+  document.getElementById('ranking').innerHTML=sorted.map((p,i)=>`<div class="rank">#${i+1} ${p.emoji} <b>${p.nome}</b><br>HP: ${p.hp} ${p.alive?'🟢':'💀'}</div>`).join('');
+}
+function usarPresente(gi){
+  if(!players.length) return alert('Adicione jogadores primeiro!');
+  let g=giftList[gi];
+  // O presente atinge um jogador aleatório (ou você escolhe o alvo clicando nele depois)
+  let vivos=players.filter(p=>p.alive);
+  if(!vivos.length) return;
+  let alvo=vivos[Math.floor(Math.random()*vivos.length)];
+  alvo.hp-=g.dano;
+  if(alvo.hp<=0){alvo.hp=0;alvo.alive=false;}
+  let arena=document.getElementById('arena');
+  let ef=document.createElement('div'); ef.className='effect'; ef.innerText=g.emoji+' -'+g.dano; ef.style.left=alvo.x+'%'; ef.style.top=alvo.y+'%'; arena.appendChild(ef);
+  setTimeout(()=>ef.remove(),1000);
+  // Empurra o jogador
+  alvo.x=Math.max(5,Math.min(85,alvo.x+(Math.random()*20-10)));
+  alvo.y=Math.max(5,Math.min(80,alvo.y+(Math.random()*20-10)));
+  render();
+  checkWinner();
+}
+function startGame(){
+  if(interval) return;
+  interval=setInterval(()=>{
+    time--; let m=String(Math.floor(time/60)).padStart(2,'0'); let s=String(time%60).padStart(2,'0');
+    document.getElementById('timer').innerText=m+':'+s;
+    // Batalha automática
+    let vivos=players.filter(p=>p.alive);
+    if(vivos.length>1 && Math.random()>0.5){
+      let a=vivos[Math.floor(Math.random()*vivos.length)];
+      a.hp-=Math.floor(Math.random()*8);
+      if(a.hp<=0){a.hp=0;a.alive=false;}
+      a.x=Math.max(5,Math.min(85,a.x+(Math.random()*16-8)));
+      a.y=Math.max(5,Math.min(80,a.y+(Math.random()*16-8)));
+      render(); checkWinner();
+    }
+    if(time<=0){clearInterval(interval); alert('Fim da batalha!');}
+  },1000);
+}
+function checkWinner(){
+  let vivos=players.filter(p=>p.alive);
+  if(players.length>1 && vivos.length==1){
+    clearInterval(interval); interval=null;
+    setTimeout(()=>alert('🏆 VENCEDOR: '+vivos[0].nome+'!'),300);
+  }
+}
+function resetGame(){players=[];time=557;clearInterval(interval);interval=null;document.getElementById('timer').innerText='09:17';render();}
+renderGifts(); render();
+// Jogadores de exemplo pra você testar
+['eu','SURGE','rocket','lasser','TWIZZ','LORD TWIZZ'].forEach(n=>{document.getElementById('nome').value=n;addPlayer();});
+</script>
+</body>
+</html>
