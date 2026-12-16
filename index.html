@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arena Live</title>
+<style>
+  body{margin:0;background:#0a0620;overflow:hidden;font-family:Arial,sans-serif;color:#fff}
+  canvas{display:block;margin:auto}
+  #topo{position:absolute;top:10px;width:100%;text-align:center}
+  #timer{display:inline-block;background:#111;border:2px solid #0ff;padding:6px 18px;font-size:28px;color:#ff0;border-radius:8px}
+  #info{font-size:16px;margin-top:6px;text-shadow:0 0 4px #000}
+  #rank{position:absolute;bottom:10px;left:10px;background:#000a;padding:8px;border-radius:8px;font-size:14px;min-width:200px}
+  #avisos{position:absolute;bottom:10px;right:10px;font-size:14px;text-align:right}
+  #vencedor{position:absolute;top:40%;width:100%;text-align:center;font-size:40px;color:gold;text-shadow:0 0 15px #f0f;display:none}
+</style>
+</head>
+<body>
+<div id="topo"><div id="timer">05:00</div><div id="info">💬 Comente para entrar! 🌹 Presentes = cura e força ❤️ Likes = velocidade</div></div>
+<canvas id="c"></canvas>
+<div id="rank"></div>
+<div id="avisos"></div>
+<div id="vencedor"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H, R;
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; R = Math.min(W,H)*0.42; }
+resize(); onresize = resize;
+
+const DURACAO = 300; // segundos por rodada
+let jogadores = {}, particulas = [], tempo = DURACAO, rodadaAtiva = true;
+const imgs = {};
+
+function img(url){
+  if(!url) return null;
+  if(!imgs[url]){ const i = new Image(); i.src = url; imgs[url] = i; }
+  return imgs[url];
+}
+
+function addJogador(d){
+  if(!rodadaAtiva) return;
+  if(jogadores[d.id]) return;
+  const a = Math.random()*Math.PI*2, r = Math.random()*R*0.7;
+  jogadores[d.id] = {
+    ...d, x: W/2+Math.cos(a)*r, y: H/2+Math.sin(a)*r,
+    vx:(Math.random()-.5)*3, vy:(Math.random()-.5)*3,
+    hp:100, hpMax:100, forca:1, raio:22, kills:0, pontos:0
+  };
+  aviso(`⚔️ ${d.nome} entrou na arena!`);
+}
+
+function explosao(x,y,cor){
+  for(let i=0;i<15;i++) particulas.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,vida:30,cor});
+}
+
+function aviso(t){
+  const div = document.getElementById('avisos'), p = document.createElement('div');
+  p.textContent = t; div.appendChild(p);
+  setTimeout(()=>p.remove(), 5000);
+  while(div.children.length>6) div.firstChild.remove();
+}
+
+// ===== Eventos da live =====
+const socket = io();
+socket.on('entrar', addJogador);
+socket.on('aviso', aviso);
+socket.on('like', d => {
+  const j = jogadores[d.id]; if(!j) return;
+  const f = 1 + Math.min(d.qtd,15)*0.03;
+  j.vx*=f; j.vy*=f; j.pontos+=d.qtd;
+});
+socket.on('presente', d => {
+  if(!jogadores[d.id]) addJogador(d);
+  const j = jogadores[d.id]; if(!j) return;
+  const valor = d.diamantes * d.qtd;
+  j.hp = Math.min(j.hpMax += valor*5, j.hp + valor*20);
+  j.forca += valor*0.2;
+  j.raio = Math.min(60, j.raio + valor*0.5);
+  j.pontos += valor*10;
+  explosao(j.x, j.y, '#ff0');
+  aviso(`🎁 ${d.nome} enviou ${d.presente} x${d.qtd}!`);
+});
+
+// ===== Física =====
+function atualizar(){
+  const lista = Object.values(jogadores);
+  for(const j of lista){
+    j.x+=j.vx; j.y+=j.vy;
+    // limitar velocidade
+    const v = Math.hypot(j.vx,j.vy), max = 7;
+    if(v>max){ j.vx*=max/v; j.vy*=max/v; }
+    if(v<1.5){ j.vx*=1.1; j.vy*=1.1; }
+    // borda circular
+    const dx=j.x-W/2, dy=j.y-H/2, d=Math.hypot(dx,dy);
+    if(d+j.raio>R){
+      const nx=dx/d, ny=dy/d, dot=j.vx*nx+j.vy*ny;
+      j.vx-=2*dot*nx; j.vy-=2*dot*ny;
+      j.x=W/2+nx*(R-j.raio); j.y=H/2+ny*(R-j.raio);
+    }
+  }
+  // colisões
+  for(let i=0;i<lista.length;i++) for(let k=i+1;k<lista.length;k++){
+    const a=lista[i], b=lista[k];
+    const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), min=a.raio+b.raio;
+    if(d<min && d>0){
+      const nx=dx/d, ny=dy/d;
+      [a.vx,b.vx]=[b.vx,a.vx]; [a.vy,b.vy]=[b.vy,a.vy];
+      a.x-=nx*(min-d)/2; a.y-=ny*(min-d)/2; b.x+=nx*(min-d)/2; b.y+=ny*(min-d)/2;
+      a.hp-=5*b.forca; b.hp-=5*a.forca;
+      explosao((a.x+b.x)/2,(a.y+b.y)/2,'#f0f');
+      if(a.hp<=0){ b.kills++; b.pontos+=50; }
+      if(b.hp<=0){ a.kills++; a.pontos+=50; }
+    }
+  }
+  for(const j of lista) if(j.hp<=0){ explosao(j.x,j.y,'#f00'); aviso(`💀 ${j.nome} foi eliminado!`); delete jogadores[j.id]; }
+
+  particulas.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vida--});
+  particulas = particulas.filter(p=>p.vida>0);
+}
+
+// ===== Desenho =====
+function desenhar(){
+  ctx.fillStyle='#0a0620'; ctx.fillRect(0,0,W,H);
+  const g = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,R);
+  g.addColorStop(0,'#3b2a9a'); g.addColorStop(1,'#140a4a');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(W/2,H/2,R,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#0ff'; ctx.lineWidth=4; ctx.shadowColor='#0ff'; ctx.shadowBlur=20; ctx.stroke(); ctx.shadowBlur=0;
+
+  const lista = Object.values(jogadores).sort((a,b)=>b.pontos-a.pontos);
+  const lider = lista[0];
+  for(const j of lista){
+    ctx.save(); ctx.beginPath(); ctx.arc(j.x,j.y,j.raio,0,Math.PI*2); ctx.clip();
+    const im = img(j.foto);
+    if(im && im.complete && im.naturalWidth) ctx.drawImage(im,j.x-j.raio,j.y-j.raio,j.raio*2,j.raio*2);
+    else { ctx.fillStyle='#555'; ctx.fill(); }
+    ctx.restore();
+    // anel de HP
+    ctx.beginPath(); ctx.arc(j.x,j.y,j.raio+3,-Math.PI/2,-Math.PI/2+Math.PI*2*(j.hp/j.hpMax));
+    ctx.strokeStyle = j.hp/j.hpMax>0.5?'#0f0':j.hp/j.hpMax>0.25?'#ff0':'#f00'; ctx.lineWidth=4; ctx.stroke();
+    if(j===lider){ ctx.font=`${j.raio}px Arial`; ctx.textAlign='center'; ctx.fillText('👑',j.x,j.y-j.raio-4); }
+    ctx.font='12px Arial'; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(j.nome.slice(0,12),j.x,j.y+j.raio+16);
+  }
+  particulas.forEach(p=>{ ctx.fillStyle=p.cor; ctx.globalAlpha=p.vida/30; ctx.fillRect(p.x,p.y,3,3); });
+  ctx.globalAlpha=1;
+
+  document.getElementById('rank').innerHTML = '<b>🏆 RANKING</b><br>' +
+    lista.slice(0,8).map((j,i)=>`#${i+1} ${j.nome.slice(0,12)} — ${Math.max(0,Math.round(j.hp))} HP`).join('<br>');
+}
+
+// ===== Rodadas =====
+setInterval(()=>{
+  if(!rodadaAtiva) return;
+  tempo--;
+  const m=String(Math.floor(tempo/60)).padStart(2,'0'), s=String(tempo%60).padStart(2,'0');
+  document.getElementById('timer').textContent = `${m}:${s}`;
+  const vivos = Object.values(jogadores);
+  if(tempo<=0 || (vivos.length===1 && tempo<DURACAO-30)) fimRodada();
+},1000);
+
+function fimRodada(){
+  rodadaAtiva=false;
+  const v = Object.values(jogadores).sort((a,b)=>b.pontos-a.pontos)[0];
+  const el = document.getElementById('vencedor');
+  el.innerHTML = v ? `👑 ${v.nome} VENCEU! 👑` : 'Ninguém venceu!';
+  el.style.display='block';
+  setTimeout(()=>{ jogadores={}; tempo=DURACAO; rodadaAtiva=true; el.style.display='none'; },10000);
+}
+
+function loop(){ atualizar(); desenhar(); requestAnimationFrame(loop); }
+loop();
+
+// ===== Modo teste: abra o site com ?teste no final do link =====
+if(location.search.includes('teste')){
+  for(let i=0;i<20;i++) addJogador({id:'bot'+i,nome:'Bot'+i,foto:`https://i.pravatar.cc/100?img=${i+1}`});
+  setInterval(()=>socket.listeners('presente')[0]({id:'bot'+Math.floor(Math.random()*20),nome:'Bot',presente:'Rosa',qtd:1,diamantes:1}),3000);
+}
+</script>
+</body>
+</html>
