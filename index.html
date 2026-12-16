@@ -18,15 +18,35 @@ body{background:#05001a;color:#fff;min-height:100vh;display:flex;flex-direction:
 .gifts{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#2a0a4a}
 .g{flex:0 0 auto;width:80px;text-align:center;background:#1e0f4a;border:1px solid #444;border-radius:12px;padding:6px}
 .g b{font-size:10px;display:block}.g span{font-size:9px;color:#ffcc00}
-#wrap{flex:1;padding:8px;min-height:300px}
-#arena{position:relative;width:100%;height:340px;border-radius:50%;overflow:hidden;border:3px solid #00e5ff;background:radial-gradient(circle at 50% 50%,#5a2ab0 0%,#1a0a4a 60%,#05001a 100%)}
-.p{position:absolute;width:58px;height:58px;border-radius:50%;border:3px solid #fff}
-.p img{width:100%;height:100%;border-radius:50%;object-fit:cover;animation:spin .6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.p .n{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:9px;background:#000;padding:1px 5px;border-radius:8px;white-space:nowrap}
-.p .h{position:absolute;top:-8px;left:0;width:100%;height:5px;background:#333;border-radius:5px;overflow:hidden}
-.p .h i{display:block;height:100%;background:#00ff88}
-#vazio{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;width:90%}
+/* ARENA MAIOR E REDONDA */
+#wrap{flex:1;padding:10px;display:flex;justify-content:center;align-items:center}
+#arena{position:relative;width:92vw;height:92vw;max-width:440px;max-height:440px;min-width:320px;min-height:320px;border-radius:50%;overflow:hidden;border:4px solid #00e5ff;background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.25) 0%, transparent 20%),radial-gradient(circle at 30% 30%, rgba(0,229,255,.28) 0%, transparent 35%),radial-gradient(circle at 70% 60%, rgba(255,0,170,.22) 0%, transparent 38%),radial-gradient(circle at 50% 50%,#5a2ab0 0%,#2a1a6a 35%,#1a0a4a 60%,#0a0a2e 85%,#05001a 100%);box-shadow:0 0 30px rgba(0,229,255,.5), inset 0 0 60px rgba(0,0,0,.7)}
+#arena::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 15% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 32% 68%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 58% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 78% 38%,#aaffff 50%,transparent),radial-gradient(1px 1px at 85% 72%,#fff 50%,transparent);opacity:.7;pointer-events:none}
+#arena::after{content:'';position:absolute;left:12%;top:12%;right:12%;bottom:12%;border-radius:50%;border:1px solid rgba(0,229,255,.25);pointer-events:none}
+/* AVATAR - FOTO PARADA, PONTAS GIRAM */
+.p{position:absolute;width:68px;height:68px;z-index:2}
+.p .blade{position:absolute;inset:-6px;border-radius:50%;animation:spinBlade .5s linear infinite}
+@keyframes spinBlade{to{transform:rotate(360deg)}}
+/* PONTAS DO BEYBLADE - 8 pontas ao redor */
+.p .blade i{position:absolute;width:12px;height:12px;background:var(--cor);clip-path:polygon(50% 0%,100% 100%,0% 100%);left:50%;top:-2px;transform-origin:50% 40px}
+.p .blade i:nth-child(1){transform:translateX(-50%) rotate(0deg)}
+.p .blade i:nth-child(2){transform:translateX(-50%) rotate(45deg)}
+.p .blade i:nth-child(3){transform:translateX(-50%) rotate(90deg)}
+.p .blade i:nth-child(4){transform:translateX(-50%) rotate(135deg)}
+.p .blade i:nth-child(5){transform:translateX(-50%) rotate(180deg)}
+.p .blade i:nth-child(6){transform:translateX(-50%) rotate(225deg)}
+.p .blade i:nth-child(7){transform:translateX(-50%) rotate(270deg)}
+.p .blade i:nth-child(8){transform:translateX(-50%) rotate(315deg)}
+.p .foto{position:absolute;inset:4px;border-radius:50%;overflow:hidden;border:3px solid var(--cor);box-shadow:0 0 15px var(--cor);background:#111;z-index:2}
+.p .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.p .n{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;background:#000;padding:1px 5px;border-radius:8px;white-space:nowrap;z-index:5}
+.p .h{position:absolute;top:-10px;left:0;width:100%;height:5px;background:#333;border-radius:5px;overflow:hidden;z-index:5}
+.p .h i{position:static;width:auto;height:100%;background:#00ff88;display:block;clip-path:none;transform:none}
+.p.king{width:82px;height:82px}
+.p.king .blade i{transform-origin:50% 47px}
+.p.congelado .blade{animation:spinBlade 2s linear infinite}
+.p.congelado .foto{filter:brightness(1.4) hue-rotate(180deg)}
+#vazio{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#ccc;width:90%;z-index:1}
 #rank{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#0a0a2e}
 .rk{display:flex;gap:6px;align-items:center;background:#1a1a4a;border-radius:12px;padding:5px 10px;white-space:nowrap;font-size:12px}
 .rk img{width:32px;height:32px;border-radius:50%;object-fit:cover}
@@ -36,6 +56,8 @@ body{background:#05001a;color:#fff;min-height:100vh;display:flex;flex-direction:
 #banner{position:fixed;top:110px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ff00aa,#ff8800);padding:10px 16px;border-radius:20px;font-weight:900;display:none;z-index:98;white-space:nowrap}
 .ef{position:absolute;font-size:28px;pointer-events:none;z-index:20;animation:pop 1s forwards}
 @keyframes pop{to{transform:translateY(-50px) scale(1.5);opacity:0}}
+#arena.treme{animation:treme .5s}
+@keyframes treme{0%,100%{transform:translate(0)}25%{transform:translate(-8px,4px)}50%{transform:translate(8px,-4px)}}
 </style>
 </head>
 <body>
@@ -71,7 +93,7 @@ function addP(nome,foto){
  if(P.find(p=>p.nome===nome))return;
  let cor=cores[P.length%cores.length];
  let a=Math.random()*6.28;
- P.push({nome,foto,hp:15000,cor,x:30+Math.random()*40,y:30+Math.random()*40,vx:Math.cos(a),vy:Math.sin(a),alive:true});
+ P.push({nome,foto,hp:15000,cor,x:30+Math.random()*40,y:30+Math.random()*40,vx:Math.cos(a),vy:Math.sin(a),alive:true,congelado:false});
  msg('👋 @'+nome+' entrou!'); som(520,0.15,'sine');
  render();
  if(P.length>=2&&!rodando){msg('⚔️ COMEÇANDO...');setTimeout(start,2000);}
@@ -82,8 +104,10 @@ function render(){
  ar.querySelectorAll('.p,.ef').forEach(e=>e.remove());
  let s=[...P].sort((a,b)=>b.hp-a.hp);
  P.filter(p=>p.alive).forEach(p=>{
-  let d=document.createElement('div');d.className='p';d.style.left=p.x+'%';d.style.top=p.y+'%';d.style.borderColor=p.cor;d.style.boxShadow=`0 0 15px ${p.cor}`;
-  d.innerHTML=`<div class="h"><i style="width:${Math.max(0,p.hp/150)}%"></i></div><img src="${p.foto}"><div class="n">@${p.nome}</div>`;
+  let d=document.createElement('div');d.className='p'+(s[0]===p&&rodando?' king':'')+(p.congelado?' congelado':'');
+  d.style.left=p.x+'%';d.style.top=p.y+'%';d.style.setProperty('--cor',p.cor);
+  // PONTAS GIRAM, FOTO FICA PARADA
+  d.innerHTML=`<div class="blade"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="h"><i style="width:${Math.max(0,p.hp/150)}%"></i></div><div class="foto"><img src="${p.foto}"></div><div class="n">@${p.nome}</div>`;
   ar.appendChild(d);
  });
  document.getElementById('rank').innerHTML=s.map((p,i)=>`<div class="rk"><img src="${p.foto}"><span>#${i+1} @${p.nome} - ${(p.hp/1000).toFixed(1)}K</span></div>`).join('');
@@ -109,7 +133,12 @@ function poder(gi,quem,foto){
  let v=P.filter(p=>p.alive);let a=v[Math.floor(Math.random()*v.length)];
  msg((quem?'@'+quem+' ':'' )+g.msg);
  if(g.d<0){a.hp=Math.min(20000,a.hp-g.d);ef(a,'💚 +1500');som(880,0.2,'sine');}
- else{a.hp-=g.d;ef(a,g.e+' -'+g.d);a.vx=(Math.random()*2-1)*2;a.vy=(Math.random()*2-1)*2;if(a.hp<=0){a.hp=0;a.alive=false;msg('💀 @'+a.nome+' ELIMINADO!');}}
+ else{
+  a.hp-=g.d;ef(a,g.e+' -'+g.d);a.vx=(Math.random()*2-1)*2;a.vy=(Math.random()*2-1)*2;
+  if(g.n==='lasser'){a.congelado=true;setTimeout(()=>{a.congelado=false;render();},3000);}
+  if(g.n==='rocket'||g.n==='LORD TWIZZ'){let ar=document.getElementById('arena');ar.classList.remove('treme');void ar.offsetWidth;ar.classList.add('treme');}
+  if(a.hp<=0){a.hp=0;a.alive=false;msg('💀 @'+a.nome+' ELIMINADO!');}
+ }
  render();check();
 }
 function start(){
@@ -129,15 +158,15 @@ setInterval(()=>{
  if(!rodando)return;
  let v=P.filter(p=>p.alive);
  for(let p of v){
-  p.x+=p.vx*1.1;p.y+=p.vy*1.1;
+  let vel=p.congelado?0.2:1.1;
+  p.x+=p.vx*vel;p.y+=p.vy*vel;
   if(p.x<8){p.x=8;p.vx=Math.abs(p.vx);}if(p.x>78){p.x=78;p.vx=-Math.abs(p.vx);}
   if(p.y<8){p.y=8;p.vy=Math.abs(p.vy);}if(p.y>72){p.y=72;p.vy=-Math.abs(p.vy);}
-  for(let o of v){if(o===p)continue;let dx=p.x-o.x,dy=p.y-o.y,di=Math.sqrt(dx*dx+dy*dy);if(di<9&&di>0){p.vx=dx/di*1.2;p.vy=dy/di*1.2;o.vx=-dx/di*1.2;o.vy=-dy/di*1.2;o.hp-=150;ef(o,'💥 -150');som(250,0.08);if(o.hp<=0){o.hp=0;o.alive=false;}} }
+  for(let o of v){if(o===p)continue;let dx=p.x-o.x,dy=p.y-o.y,di=Math.sqrt(dx*dx+dy*dy);if(di<10&&di>0){p.vx=dx/di*1.2;p.vy=dy/di*1.2;o.vx=-dx/di*1.2;o.vy=-dy/di*1.2;o.hp-=150;ef(o,'💥 -150');som(250,0.08);if(o.hp<=0){o.hp=0;o.alive=false;}} }
  }
  render();check();
 },50);
 showGift();render();
-// DEMO
 if(DEMO){
  document.getElementById('status').innerText='● DEMO - LIVE SIMULADA';
  let users=[
@@ -159,7 +188,6 @@ if(DEMO){
   else{let gi=Math.floor(Math.random()*G.length);poder(gi,u.n,u.f);}
  },2200);
 }
-// LIVE REAL
 try{
  let s=io();
  s.on('live',d=>{if(!DEMO)document.getElementById('status').innerText='● '+d.msg;});
