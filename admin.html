@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de testes — Arena da Live</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #0e0a2e; color: #e8ecff; margin: 0; padding: 24px; max-width: 760px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } p { color: #9db4ff; margin: 0 0 20px; }
+  section { background: #17114a; border: 1px solid #34308a; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  button { background: #5a46ff; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; margin: 0 8px 8px 0; font-size: 15px; cursor: pointer; }
+  button:hover { background: #7360ff; } button:focus-visible, input:focus-visible { outline: 3px solid #5ad1ff; outline-offset: 2px; }
+  input { background: #0e0a2e; color: #fff; border: 1px solid #34308a; border-radius: 8px; padding: 9px 12px; font-size: 15px; margin-right: 8px; }
+  label { display: block; margin-bottom: 6px; color: #9db4ff; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Painel de testes</h1>
+<p>Simule espectadores sem estar ao vivo. Deixe o jogo aberto em outra aba.</p>
+
+<section>
+  <label for="nick">Nome do espectador</label>
+  <input id="nick" value="Teste1">
+  <button data-evt="join">Entrar na arena</button>
+  <button data-evt="follow">Seguir</button>
+  <button data-evt="share">Compartilhar</button>
+  <button data-evt="like">Curtir x20</button>
+</section>
+
+<section>
+  <h2>Chat</h2>
+  <button data-chat="oi pessoal">Mensagem</button>
+  <button data-chat="!atacar">!atacar</button>
+  <button data-chat="!escudo">!escudo</button>
+</section>
+
+<section>
+  <h2>Presentes</h2>
+  <button data-gift="Rose" data-dia="1">Rosa (1) — cura</button>
+  <button data-gift="Doughnut" data-dia="30">Donut (30) — fúria</button>
+  <button data-gift="Boom" data-dia="99">Boom (99) — explosão</button>
+  <button data-gift="Rocket" data-dia="200">Foguete (200) — meteoros</button>
+  <button data-gift="Galaxy" data-dia="1000">Galáxia (1000) — bomba</button>
+</section>
+
+<section>
+  <h2>Encher a arena</h2>
+  <button id="bots">Adicionar 20 bots</button>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const nick = () => document.getElementById('nick').value.trim() || 'Teste';
+  const user = (n = nick()) => ({ id: 'adm_' + n, uniqueId: n.toLowerCase(), name: n, avatar: '' });
+  const send = (e) => socket.emit('sim', { user: user(), ...e });
+  document.querySelectorAll('[data-evt]').forEach((b) => b.onclick = () => send({ type: b.dataset.evt, count: 20 }));
+  document.querySelectorAll('[data-chat]').forEach((b) => b.onclick = () => send({ type: 'chat', comment: b.dataset.chat }));
+  document.querySelectorAll('[data-gift]').forEach((b) => b.onclick = () => send({ type: 'gift', giftName: b.dataset.gift, diamonds: +b.dataset.dia, count: 1 }));
+  document.getElementById('bots').onclick = () => { for (let i = 1; i <= 20; i++) socket.emit('sim', { type: 'join', user: user('Bot' + i) }); };
+</script>
+</body>
+</html>
